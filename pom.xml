@@ -83,7 +83,7 @@
         <springdoc-openapi.version>2.3.0</springdoc-openapi.version>
 
         <!-- Admin -->
-        <spring-boot-admin.version>3.2.1</spring-boot-admin.version>
+        <spring-boot-admin.version>4.0.2</spring-boot-admin.version>
 
         <!-- Utilities -->
         <mapstruct.version>1.5.5.Final</mapstruct.version>
