@@ -1,0 +1,12 @@
+replicaCount: 1
+image:
+  repository: ghcr.io/ecommerce/discovery-service
+service:
+  port: 8761
+  targetPort: 8761
+autoscaling:
+  enabled: false
+database:
+  enabled: false
+env:
+  SERVER_PORT: "8761"

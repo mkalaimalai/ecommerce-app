@@ -1,0 +1,66 @@
+{
+  "type": "record",
+  "name": "OrderCancelled",
+  "namespace": "com.ecommerce.events",
+  "doc": "Event emitted when an order is cancelled.",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for this event (UUID)."
+    },
+    {
+      "name": "eventType",
+      "type": "string",
+      "doc": "Type of the event.",
+      "default": "ORDER_CANCELLED"
+    },
+    {
+      "name": "orderId",
+      "type": "string",
+      "doc": "Unique identifier of the order."
+    },
+    {
+      "name": "userId",
+      "type": "string",
+      "doc": "Identifier of the user who placed the order."
+    },
+    {
+      "name": "orderNumber",
+      "type": "string",
+      "doc": "Human-readable order number."
+    },
+    {
+      "name": "items",
+      "type": {
+        "type": "array",
+        "items": "com.ecommerce.events.OrderItem"
+      },
+      "doc": "List of items included in the order."
+    },
+    {
+      "name": "totalAmount",
+      "type": "double",
+      "doc": "Total monetary amount for the order."
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "doc": "Current status of the order."
+    },
+    {
+      "name": "shippingAddress",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Shipping address for the order."
+    },
+    {
+      "name": "occurredOn",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Timestamp when the event occurred (epoch milliseconds)."
+    }
+  ]
+}

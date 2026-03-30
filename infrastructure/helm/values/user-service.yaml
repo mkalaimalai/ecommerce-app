@@ -1,0 +1,10 @@
+image:
+  repository: ghcr.io/ecommerce/user-service
+service:
+  port: 8081
+  targetPort: 8081
+database:
+  enabled: true
+  url: jdbc:postgresql://postgres:5432/ecommerce_user
+env:
+  SERVER_PORT: "8081"

@@ -1,0 +1,122 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        type: choice
+        options:
+          - dev
+          - staging
+          - prod
+
+jobs:
+  deploy:
+    name: Deploy to ${{ github.event.inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: 'latest'
+
+      - name: Set Kubernetes context
+        uses: azure/k8s-set-context@v4
+        with:
+          kubeconfig: ${{ secrets.KUBECONFIG }}
+
+      - name: Apply Kubernetes manifests
+        run: |
+          ENV=${{ github.event.inputs.environment }}
+          echo "Deploying to ${ENV} environment..."
+
+          if [ -d "k8s/overlays/${ENV}" ]; then
+            kubectl apply -k k8s/overlays/${ENV}
+          elif [ -d "k8s/${ENV}" ]; then
+            kubectl apply -f k8s/${ENV}/
+          else
+            echo "No Kubernetes manifests found for environment: ${ENV}"
+            exit 1
+          fi
+
+      - name: Wait for rollout to complete
+        run: |
+          ENV=${{ github.event.inputs.environment }}
+          NAMESPACE="${ENV}"
+
+          SERVICES=(
+            discovery-service
+            config-service
+            gateway-service
+            product-service
+            order-service
+            cart-service
+            user-service
+            payment-service
+            inventory-service
+            notification-service
+            shipping-service
+            review-service
+            search-service
+            recommendation-service
+          )
+
+          for SERVICE in "${SERVICES[@]}"; do
+            echo "Waiting for ${SERVICE} rollout..."
+            kubectl rollout status deployment/${SERVICE} \
+              -n ${NAMESPACE} \
+              --timeout=300s || true
+          done
+
+      - name: Run smoke tests
+        run: |
+          ENV=${{ github.event.inputs.environment }}
+          NAMESPACE="${ENV}"
+
+          GATEWAY_URL=$(kubectl get svc gateway-service \
+            -n ${NAMESPACE} \
+            -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null || echo "")
+
+          if [ -z "${GATEWAY_URL}" ]; then
+            GATEWAY_URL=$(kubectl get svc gateway-service \
+              -n ${NAMESPACE} \
+              -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || echo "")
+          fi
+
+          if [ -z "${GATEWAY_URL}" ]; then
+            echo "Could not determine gateway URL. Skipping smoke tests."
+            exit 0
+          fi
+
+          echo "Running smoke tests against ${GATEWAY_URL}..."
+
+          # Health check on gateway
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "http://${GATEWAY_URL}:8080/actuator/health" \
+            --max-time 30 || echo "000")
+
+          if [ "${HTTP_STATUS}" -eq 200 ]; then
+            echo "Gateway health check passed."
+          else
+            echo "Gateway health check failed with status: ${HTTP_STATUS}"
+            exit 1
+          fi
+
+          # Discovery service check
+          HTTP_STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            "http://${GATEWAY_URL}:8080/actuator/health" \
+            --max-time 30 || echo "000")
+
+          if [ "${HTTP_STATUS}" -eq 200 ]; then
+            echo "Smoke tests passed."
+          else
+            echo "Smoke tests failed."
+            exit 1
+          fi

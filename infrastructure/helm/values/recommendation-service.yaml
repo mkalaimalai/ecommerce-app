@@ -1,0 +1,10 @@
+image:
+  repository: ghcr.io/ecommerce/recommendation-service
+service:
+  port: 8091
+  targetPort: 8091
+database:
+  enabled: true
+  url: jdbc:postgresql://postgres:5432/ecommerce_recommendation
+env:
+  SERVER_PORT: "8091"

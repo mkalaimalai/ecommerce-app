@@ -1,0 +1,10 @@
+image:
+  repository: ghcr.io/ecommerce/cart-service
+service:
+  port: 8084
+  targetPort: 8084
+database:
+  enabled: true
+  url: jdbc:postgresql://postgres:5432/ecommerce_cart
+env:
+  SERVER_PORT: "8084"

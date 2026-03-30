@@ -1,0 +1,52 @@
+{
+  "type": "record",
+  "name": "UserRegistered",
+  "namespace": "com.ecommerce.events",
+  "doc": "Event emitted when a new user registers on the platform.",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for this event (UUID)."
+    },
+    {
+      "name": "eventType",
+      "type": "string",
+      "doc": "Type of the event.",
+      "default": "USER_REGISTERED"
+    },
+    {
+      "name": "userId",
+      "type": "string",
+      "doc": "Unique identifier of the user."
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "doc": "Email address of the user."
+    },
+    {
+      "name": "firstName",
+      "type": "string",
+      "doc": "First name of the user."
+    },
+    {
+      "name": "lastName",
+      "type": "string",
+      "doc": "Last name of the user."
+    },
+    {
+      "name": "role",
+      "type": "string",
+      "doc": "Role assigned to the user (e.g., CUSTOMER, ADMIN)."
+    },
+    {
+      "name": "occurredOn",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Timestamp when the event occurred (epoch milliseconds)."
+    }
+  ]
+}

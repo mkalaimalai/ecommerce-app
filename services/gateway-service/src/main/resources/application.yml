@@ -1,0 +1,106 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      default-filters:
+        - name: RequestSize
+          args:
+            maxSize: 5MB
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 10s
+  security:
+    user:
+      name: admin
+      password: admin
+
+springdoc:
+  swagger-ui:
+    urls:
+      - name: User Service
+        url: /v3/api-docs/user-service
+      - name: Product Service
+        url: /v3/api-docs/product-service
+      - name: Order Service
+        url: /v3/api-docs/order-service
+      - name: Payment Service
+        url: /v3/api-docs/payment-service
+      - name: Cart Service
+        url: /v3/api-docs/cart-service
+      - name: Inventory Service
+        url: /v3/api-docs/inventory-service
+      - name: Shipping Service
+        url: /v3/api-docs/shipping-service
+      - name: Notification Service
+        url: /v3/api-docs/notification-service
+      - name: Search Service
+        url: /v3/api-docs/search-service
+      - name: Review Service
+        url: /v3/api-docs/review-service
+      - name: Recommendation Service
+        url: /v3/api-docs/recommendation-service
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 5
+        sliding-window-type: COUNT_BASED
+    instances:
+      userService:
+        base-config: default
+      productService:
+        base-config: default
+      categoryService:
+        base-config: default
+      orderService:
+        base-config: default
+      paymentService:
+        base-config: default
+      cartService:
+        base-config: default
+      inventoryService:
+        base-config: default
+      reviewService:
+        base-config: default
+      shippingService:
+        base-config: default
+      searchService:
+        base-config: default
+      notificationService:
+        base-config: default
+      recommendationService:
+        base-config: default
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 10s
+
+logging:
+  level:
+    root: INFO
+    com.ecommerce.gateway: DEBUG
+    org.springframework.cloud.gateway: DEBUG
+    io.github.resilience4j: DEBUG

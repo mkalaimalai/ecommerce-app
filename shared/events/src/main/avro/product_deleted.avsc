@@ -1,0 +1,70 @@
+{
+  "type": "record",
+  "name": "ProductDeleted",
+  "namespace": "com.ecommerce.events",
+  "doc": "Event emitted when a product is deleted from the catalog.",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for this event (UUID)."
+    },
+    {
+      "name": "eventType",
+      "type": "string",
+      "doc": "Type of the event.",
+      "default": "PRODUCT_DELETED"
+    },
+    {
+      "name": "productId",
+      "type": "string",
+      "doc": "Unique identifier of the product."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "doc": "Name of the product that was deleted."
+    },
+    {
+      "name": "description",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Description of the product."
+    },
+    {
+      "name": "sku",
+      "type": "string",
+      "doc": "Stock keeping unit identifier."
+    },
+    {
+      "name": "price",
+      "type": "double",
+      "doc": "Price of the product at time of deletion."
+    },
+    {
+      "name": "categoryId",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Identifier of the product category."
+    },
+    {
+      "name": "categoryName",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Name of the product category."
+    },
+    {
+      "name": "active",
+      "type": "boolean",
+      "doc": "Whether the product was active before deletion."
+    },
+    {
+      "name": "occurredOn",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Timestamp when the event occurred (epoch milliseconds)."
+    }
+  ]
+}

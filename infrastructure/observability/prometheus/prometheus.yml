@@ -1,0 +1,123 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "alert-rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - alertmanager:9093
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: "spring-boot-services"
+    metrics_path: "/actuator/prometheus"
+    scrape_interval: 10s
+    eureka_sd_configs:
+      - server: "http://discovery-service:8761/eureka"
+        refresh_interval: 30s
+    relabel_configs:
+      - source_labels: [__meta_eureka_app_name]
+        target_label: application
+      - source_labels: [__meta_eureka_app_instance_metadata_management__port]
+        target_label: __metrics_path__
+        replacement: /actuator/prometheus
+
+  # Fallback static configs for when Eureka SD is not available
+  - job_name: "gateway-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["gateway-service:8080"]
+        labels:
+          application: "gateway-service"
+
+  - job_name: "user-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["user-service:8081"]
+        labels:
+          application: "user-service"
+
+  - job_name: "product-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["product-service:8082"]
+        labels:
+          application: "product-service"
+
+  - job_name: "order-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["order-service:8083"]
+        labels:
+          application: "order-service"
+
+  - job_name: "cart-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["cart-service:8084"]
+        labels:
+          application: "cart-service"
+
+  - job_name: "inventory-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["inventory-service:8085"]
+        labels:
+          application: "inventory-service"
+
+  - job_name: "payment-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["payment-service:8086"]
+        labels:
+          application: "payment-service"
+
+  - job_name: "shipping-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["shipping-service:8087"]
+        labels:
+          application: "shipping-service"
+
+  - job_name: "notification-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["notification-service:8088"]
+        labels:
+          application: "notification-service"
+
+  - job_name: "search-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["search-service:8089"]
+        labels:
+          application: "search-service"
+
+  - job_name: "review-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["review-service:8090"]
+        labels:
+          application: "review-service"
+
+  - job_name: "recommendation-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["recommendation-service:8091"]
+        labels:
+          application: "recommendation-service"
+
+  - job_name: "kafka"
+    static_configs:
+      - targets: ["kafka-exporter:9308"]
+
+  - job_name: "postgres"
+    static_configs:
+      - targets: ["postgres-exporter:9187"]

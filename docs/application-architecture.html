@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Commerce Platform Architecture</title>
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-strong: #fffdf8;
+      --ink: #172126;
+      --muted: #54616a;
+      --line: rgba(23, 33, 38, 0.12);
+      --accent: #c85c3b;
+      --accent-soft: rgba(200, 92, 59, 0.14);
+      --gold: #d7a23d;
+      --green: #2f7a5d;
+      --blue: #2a5f8d;
+      --shadow: 0 18px 50px rgba(23, 33, 38, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(215, 162, 61, 0.18), transparent 24rem),
+        radial-gradient(circle at top right, rgba(42, 95, 141, 0.16), transparent 22rem),
+        linear-gradient(180deg, #f9f6f0 0%, var(--bg) 45%, #f0ece5 100%);
+    }
+
+    .page {
+      width: min(1280px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .hero,
+    .section {
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -5rem -5rem auto;
+      width: 16rem;
+      height: 16rem;
+      background: radial-gradient(circle, rgba(200, 92, 59, 0.18), transparent 65%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    h1 {
+      margin-top: 16px;
+      font-size: clamp(2.3rem, 4vw, 4.2rem);
+      max-width: 12ch;
+    }
+
+    .hero p {
+      max-width: 70ch;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      margin: 16px 0 0;
+    }
+
+    .stats,
+    .grid,
+    .service-grid,
+    .flow-grid,
+    .foundation-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .stats {
+      margin-top: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    }
+
+    .stat,
+    .card,
+    .service-card,
+    .flow-card,
+    .foundation-card {
+      border-radius: var(--radius);
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      padding: 20px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.9rem;
+      margin-bottom: 6px;
+    }
+
+    .stat span,
+    .meta,
+    .service-card p,
+    .flow-card p,
+    .foundation-card p,
+    li {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .section {
+      margin-top: 24px;
+      padding: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .section-header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 64ch;
+      line-height: 1.7;
+    }
+
+    .grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .card {
+      min-height: 100%;
+      position: relative;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 20px;
+      right: 20px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), rgba(42, 95, 141, 0.55));
+    }
+
+    .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f2eee6;
+      color: var(--blue);
+    }
+
+    ul {
+      margin: 12px 0 0;
+      padding-left: 18px;
+    }
+
+    .service-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .service-card h3,
+    .flow-card h3,
+    .foundation-card h3 {
+      font-size: 1.05rem;
+    }
+
+    .service-card code,
+    .flow-card code,
+    .foundation-card code {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f2eee6;
+      color: #5a4638;
+      font-size: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .flow-grid,
+    .foundation-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .flow-track {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: #f6f0e7;
+      border: 1px solid rgba(23, 33, 38, 0.08);
+      font-size: 0.84rem;
+      color: #57493d;
+    }
+
+    .legend {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(47, 122, 93, 0.08), rgba(42, 95, 141, 0.08));
+      border: 1px solid rgba(47, 122, 93, 0.14);
+    }
+
+    .legend strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .legend p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 1100px) {
+      .grid,
+      .service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 20px, 1280px);
+        padding-top: 20px;
+      }
+
+      .hero,
+      .section {
+        padding: 22px;
+        border-radius: 24px;
+      }
+
+      .grid,
+      .service-grid,
+      .flow-grid,
+      .foundation-grid,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <span class="eyebrow">Application Architecture</span>
+      <h1>E-Commerce Microservices Platform</h1>
+      <p>
+        This architecture represents the monorepo in this repository: a Next.js storefront backed by a Spring Cloud
+        microservices platform, fronted by an API gateway, coordinated through service discovery and centralized
+        configuration, and extended with Kafka-based asynchronous event processing plus per-service persistence.
+      </p>
+      <div class="stats">
+        <div class="stat">
+          <strong>14</strong>
+          <span>Platform services including gateway, config, and discovery</span>
+        </div>
+        <div class="stat">
+          <strong>11</strong>
+          <span>Gateway routes exposed under `/api/*`</span>
+        </div>
+        <div class="stat">
+          <strong>4</strong>
+          <span>Shared platform libraries for domain, logging, messaging, and security</span>
+        </div>
+        <div class="stat">
+          <strong>2</strong>
+          <span>Main communication styles: synchronous HTTP and asynchronous Kafka events</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Layered System View</h2>
+          <p>The platform is structured as a clean top-to-bottom flow: presentation, edge routing, platform control plane, business domains, and shared data or messaging infrastructure.</p>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="tag">Presentation</span>
+          <h3>Next.js Storefront</h3>
+          <p class="meta">`frontend/ecommerce-frontend`</p>
+          <ul>
+            <li>Next.js 14 App Router with React 18, TypeScript, and Tailwind CSS</li>
+            <li>Pages for products, cart, checkout, orders, and authentication</li>
+            <li>Configured to call the backend gateway at `http://localhost:8080` by default</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="tag">Edge</span>
+          <h3>Gateway Service</h3>
+          <p class="meta">Port `8080`</p>
+          <ul>
+            <li>Single ingress point for backend APIs</li>
+            <li>Routes traffic to domain services using service discovery</li>
+            <li>Maps paths such as `/api/products`, `/api/orders`, `/api/cart`, and `/api/payments`</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="tag">Platform Control Plane</span>
+          <h3>Discovery + Config</h3>
+          <p class="meta">Ports `8761` and `8888`</p>
+          <ul>
+            <li>`discovery-service` provides Eureka-based registration and lookup</li>
+            <li>`config-service` centralizes per-service YAML configuration</li>
+            <li>Gateway and business services depend on these services during startup</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <span class="tag">Shared Backbone</span>
+          <h3>Data, Events, Security, Observability</h3>
+          <p class="meta">Cross-cutting capabilities</p>
+          <ul>
+            <li>PostgreSQL in standard profiles, H2 in dev Docker profile</li>
+            <li>Kafka plus Avro schemas for async event-driven flows</li>
+            <li>OAuth2/JWT and Keycloak-oriented security design</li>
+            <li>Prometheus, Grafana, Loki, and OpenTelemetry-ready observability assets</li>
+          </ul>
+        </article>
+      </div>
+      <div class="legend">
+        <strong>Primary request path</strong>
+        <p>User or browser request → Next.js storefront → `gateway-service` → target domain service via Eureka lookup. For background workflows, services also publish and consume Kafka events using the transactional outbox pattern from the shared messaging library.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Business Service Map</h2>
+          <p>Each bounded context is implemented as an independent Spring Boot service with its own controller, service, repository, domain, DTO, and exception layers.</p>
+        </div>
+      </div>
+      <div class="service-grid">
+        <article class="service-card">
+          <h3>User Service</h3>
+          <p>Manages users and account-related flows for the platform.</p>
+          <code>/api/users</code>
+        </article>
+        <article class="service-card">
+          <h3>Product Service</h3>
+          <p>Owns the product catalog and product-facing CRUD operations.</p>
+          <code>/api/products</code>
+        </article>
+        <article class="service-card">
+          <h3>Cart Service</h3>
+          <p>Handles shopping cart state, item management, and checkout initiation.</p>
+          <code>/api/cart</code>
+        </article>
+        <article class="service-card">
+          <h3>Order Service</h3>
+          <p>Coordinates order creation, lifecycle updates, and downstream orchestration.</p>
+          <code>/api/orders</code>
+        </article>
+        <article class="service-card">
+          <h3>Inventory Service</h3>
+          <p>Tracks available stock and reacts to order-related reservation events.</p>
+          <code>/api/inventory</code>
+        </article>
+        <article class="service-card">
+          <h3>Payment Service</h3>
+          <p>Processes payments and emits payment status changes back into the system.</p>
+          <code>/api/payments</code>
+        </article>
+        <article class="service-card">
+          <h3>Shipping Service</h3>
+          <p>Creates and updates shipments for fulfilled orders.</p>
+          <code>/api/shipping</code>
+        </article>
+        <article class="service-card">
+          <h3>Notification Service</h3>
+          <p>Consumes business events to drive email and notification workflows.</p>
+          <code>/api/notifications</code>
+        </article>
+        <article class="service-card">
+          <h3>Search Service</h3>
+          <p>Maintains searchable product representations and supports product search.</p>
+          <code>/api/search</code>
+        </article>
+        <article class="service-card">
+          <h3>Review Service</h3>
+          <p>Captures product ratings, reviews, and aggregate rating lookups.</p>
+          <code>/api/reviews</code>
+        </article>
+        <article class="service-card">
+          <h3>Recommendation Service</h3>
+          <p>Uses product views and purchase behavior to generate recommendations.</p>
+          <code>/api/recommendations</code>
+        </article>
+        <article class="service-card">
+          <h3>Ecommerce Admin</h3>
+          <p>Spring Boot Admin server for service monitoring and operational visibility.</p>
+          <code>ops / admin</code>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Interaction Patterns</h2>
+          <p>The codebase mixes direct request-response APIs with decoupled event workflows, which keeps the user journey responsive while allowing longer-running business processes to fan out safely.</p>
+        </div>
+      </div>
+      <div class="flow-grid">
+        <article class="flow-card">
+          <h3>Synchronous Request Flow</h3>
+          <p>Used for user-facing interactions such as browsing products, managing carts, creating orders, and checking shipment or payment state.</p>
+          <div class="flow-track">
+            <span class="pill">Browser</span>
+            <span class="pill">Next.js</span>
+            <span class="pill">Gateway</span>
+            <span class="pill">Eureka Lookup</span>
+            <span class="pill">Target Service</span>
+            <span class="pill">Service Database</span>
+          </div>
+        </article>
+        <article class="flow-card">
+          <h3>Asynchronous Event Flow</h3>
+          <p>Used for domain propagation such as order, payment, shipment, stock, product, and recommendation updates across service boundaries.</p>
+          <div class="flow-track">
+            <span class="pill">Domain Change</span>
+            <span class="pill">Outbox Table</span>
+            <span class="pill">Outbox Processor</span>
+            <span class="pill">Kafka Topic</span>
+            <span class="pill">Listener Service</span>
+            <span class="pill">Derived Update</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Platform Foundations</h2>
+          <p>The repository includes the supporting architecture needed to run the application locally and move it toward production deployment.</p>
+        </div>
+      </div>
+      <div class="foundation-grid">
+        <article class="foundation-card">
+          <h3>Shared Libraries</h3>
+          <p>`common-domain`, `common-messaging`, `common-security`, and `common-logging` provide DDD primitives, Kafka and outbox support, security helpers, and structured logging behavior across the platform.</p>
+        </article>
+        <article class="foundation-card">
+          <h3>Persistence Model</h3>
+          <p>Services are configured with their own databases in the standard profile, supporting service ownership of data. The dev Docker profile swaps those external dependencies for isolated H2 in-memory databases.</p>
+        </article>
+        <article class="foundation-card">
+          <h3>Infrastructure as Code</h3>
+          <p>The repo carries Docker Compose, Kubernetes manifests, Helm charts, Argo CD assets, and Terraform modules so the same architecture can be represented from local development through cluster deployment.</p>
+        </article>
+        <article class="foundation-card">
+          <h3>Observability Stack</h3>
+          <p>Prometheus rules, Grafana dashboards, Loki, Logstash, Promtail, and alerting configuration are present to support metrics, logs, and operational monitoring for the microservices estate.</p>
+        </article>
+      </div>
+      <p class="footer-note">
+        Source basis: repository structure, `README.md`, `PLAN.md`, `CLAUDE.md`, gateway route configuration, frontend API client defaults, and development Docker Compose definitions.
+      </p>
+    </section>
+  </main>
+</body>
+</html>

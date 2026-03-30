@@ -1,0 +1,127 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "panels": [
+    {
+      "title": "Orders Created (per minute)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "rate(orders_created_total[5m]) * 60",
+          "legendFormat": "Orders/min"
+        }
+      ]
+    },
+    {
+      "title": "Payments Processed (per minute)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "targets": [
+        {
+          "expr": "rate(payments_processed_total[5m]) * 60",
+          "legendFormat": "Payments/min"
+        }
+      ]
+    },
+    {
+      "title": "Revenue (Cumulative)",
+      "type": "stat",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "targets": [
+        {
+          "expr": "payments_total_amount_sum",
+          "legendFormat": "Total Revenue"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD"
+        }
+      }
+    },
+    {
+      "title": "Order Status Distribution",
+      "type": "piechart",
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "orders_by_status",
+          "legendFormat": "{{ status }}"
+        }
+      ]
+    },
+    {
+      "title": "Payment Success vs Failure",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "targets": [
+        {
+          "expr": "rate(payments_processed_total{status=\"COMPLETED\"}[5m]) * 60",
+          "legendFormat": "Successful"
+        },
+        {
+          "expr": "rate(payments_failed_total[5m]) * 60",
+          "legendFormat": "Failed"
+        }
+      ]
+    },
+    {
+      "title": "Cart Conversion Rate",
+      "type": "gauge",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "targets": [
+        {
+          "expr": "rate(orders_created_total[1h]) / rate(carts_checked_out_total[1h]) * 100",
+          "legendFormat": "Conversion %"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "thresholds": {
+            "steps": [
+              { "color": "red", "value": 0 },
+              { "color": "yellow", "value": 30 },
+              { "color": "green", "value": 60 }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "title": "Low Stock Products",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
+      "targets": [
+        {
+          "expr": "inventory_available_quantity < 20",
+          "legendFormat": "{{ product_id }}"
+        }
+      ]
+    },
+    {
+      "title": "Shipping Status",
+      "type": "piechart",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
+      "targets": [
+        {
+          "expr": "shipments_by_status",
+          "legendFormat": "{{ status }}"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "tags": ["ecommerce", "business"],
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "title": "E-Commerce Platform - Business Metrics",
+  "uid": "ecommerce-business"
+}

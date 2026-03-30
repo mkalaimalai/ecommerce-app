@@ -1,0 +1,112 @@
+groups:
+  - name: service-health
+    rules:
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.application }} is down"
+          description: "{{ $labels.application }} has been down for more than 1 minute."
+
+      - alert: HighErrorRate
+        expr: rate(http_server_requests_seconds_count{status=~"5.."}[5m]) / rate(http_server_requests_seconds_count[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate on {{ $labels.application }}"
+          description: "{{ $labels.application }} has error rate > 5% for 5 minutes."
+
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_server_requests_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response time on {{ $labels.application }}"
+          description: "95th percentile response time is above 2 seconds for {{ $labels.application }}."
+
+  - name: jvm-health
+    rules:
+      - alert: HighMemoryUsage
+        expr: jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"} > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High heap memory usage on {{ $labels.application }}"
+          description: "{{ $labels.application }} heap memory usage is above 85%."
+
+      - alert: HighGCPause
+        expr: rate(jvm_gc_pause_seconds_sum[5m]) / rate(jvm_gc_pause_seconds_count[5m]) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High GC pause time on {{ $labels.application }}"
+          description: "Average GC pause time is above 500ms for {{ $labels.application }}."
+
+      - alert: TooManyOpenFiles
+        expr: process_files_open_files / process_files_max_files > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Too many open files on {{ $labels.application }}"
+
+  - name: business-metrics
+    rules:
+      - alert: HighOrderFailureRate
+        expr: rate(orders_failed_total[10m]) / rate(orders_created_total[10m]) > 0.1
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High order failure rate"
+          description: "More than 10% of orders are failing."
+
+      - alert: HighPaymentFailureRate
+        expr: rate(payments_failed_total[10m]) / rate(payments_processed_total[10m]) > 0.05
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High payment failure rate"
+          description: "More than 5% of payments are failing."
+
+      - alert: LowInventoryAlert
+        expr: inventory_available_quantity < 10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low inventory for product {{ $labels.product_id }}"
+
+  - name: infrastructure
+    rules:
+      - alert: KafkaConsumerLag
+        expr: kafka_consumer_group_lag > 1000
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Kafka consumer lag is high"
+          description: "Consumer group {{ $labels.group }} has lag > 1000 on topic {{ $labels.topic }}."
+
+      - alert: DatabaseConnectionPoolExhausted
+        expr: hikaricp_connections_active / hikaricp_connections_max > 0.9
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "DB connection pool nearly exhausted on {{ $labels.application }}"
+
+      - alert: HighDiskUsage
+        expr: node_filesystem_avail_bytes / node_filesystem_size_bytes < 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Disk space is running low"

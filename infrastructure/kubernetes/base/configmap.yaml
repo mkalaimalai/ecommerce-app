@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ecommerce-config
+  namespace: ecommerce
+  labels:
+    app: ecommerce-config
+    part-of: ecommerce-platform
+data:
+  EUREKA_URI: "http://discovery-service:8761/eureka"
+  CONFIG_SERVER_URI: "http://config-service:8888"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  SPRING_PROFILES_ACTIVE: "prod"

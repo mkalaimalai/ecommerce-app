@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detailed Architecture - E-Commerce Microservices Platform</title>
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --panel: rgba(255, 255, 255, 0.88);
+      --panel-strong: #fffdf8;
+      --ink: #172126;
+      --muted: #54616a;
+      --line: rgba(23, 33, 38, 0.12);
+      --accent: #c85c3b;
+      --accent-soft: rgba(200, 92, 59, 0.14);
+      --gold: #d7a23d;
+      --green: #2f7a5d;
+      --blue: #2a5f8d;
+      --purple: #6b4c8a;
+      --shadow: 0 18px 50px rgba(23, 33, 38, 0.08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(215, 162, 61, 0.18), transparent 24rem),
+        radial-gradient(circle at top right, rgba(42, 95, 141, 0.16), transparent 22rem),
+        linear-gradient(180deg, #f9f6f0 0%, var(--bg) 45%, #f0ece5 100%);
+    }
+
+    .page {
+      width: min(1280px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    /* ---- Navigation Bar ---- */
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .nav-bar a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .nav-bar a:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .nav-bar a.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* ---- Panels ---- */
+    .hero, .section {
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -5rem -5rem auto;
+      width: 16rem;
+      height: 16rem;
+      background: radial-gradient(circle, rgba(200, 92, 59, 0.18), transparent 65%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3 { margin: 0; line-height: 1.1; }
+
+    h1 {
+      margin-top: 16px;
+      font-size: clamp(2.3rem, 4vw, 4.2rem);
+      max-width: 20ch;
+    }
+
+    .hero > p {
+      max-width: 70ch;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      margin: 16px 0 0;
+    }
+
+    .stats, .grid, .service-grid, .flow-grid, .foundation-grid, .layer-grid, .link-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .stats {
+      margin-top: 28px;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    }
+
+    .stat, .card, .service-card, .flow-card, .foundation-card, .layer-card, .link-card {
+      border-radius: var(--radius);
+      background: var(--panel-strong);
+      border: 1px solid var(--line);
+      padding: 20px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.9rem;
+      margin-bottom: 6px;
+    }
+
+    .stat span, .meta, .service-card p, .flow-card p, .foundation-card p, .layer-card p, li {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .section {
+      margin-top: 24px;
+      padding: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: end;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .section-header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 64ch;
+      line-height: 1.7;
+    }
+
+    .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+
+    .card { min-height: 100%; position: relative; }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 20px;
+      right: 20px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), rgba(42, 95, 141, 0.55));
+    }
+
+    .tag {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f2eee6;
+      color: var(--blue);
+    }
+
+    .tag.green { background: rgba(47, 122, 93, 0.12); color: var(--green); }
+    .tag.accent { background: var(--accent-soft); color: var(--accent); }
+    .tag.purple { background: rgba(107, 76, 138, 0.12); color: var(--purple); }
+    .tag.gold { background: rgba(215, 162, 61, 0.14); color: #9a7420; }
+
+    ul { margin: 12px 0 0; padding-left: 18px; }
+
+    .service-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .service-card h3, .flow-card h3, .foundation-card h3, .layer-card h3 {
+      font-size: 1.05rem;
+    }
+
+    .service-card code, .flow-card code, .foundation-card code, .layer-card code {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #f2eee6;
+      color: #5a4638;
+      font-size: 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .flow-grid, .foundation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .layer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .flow-track {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: #f6f0e7;
+      border: 1px solid rgba(23, 33, 38, 0.08);
+      font-size: 0.84rem;
+      color: #57493d;
+    }
+
+    .pill.arrow::after {
+      content: " \2192";
+      opacity: 0.5;
+    }
+
+    .legend {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(47, 122, 93, 0.08), rgba(42, 95, 141, 0.08));
+      border: 1px solid rgba(47, 122, 93, 0.14);
+    }
+
+    .legend strong { display: block; margin-bottom: 8px; }
+    .legend p { margin: 0; color: var(--muted); line-height: 1.7; }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* ---- Diagram: Layered boxes ---- */
+    .arch-diagram {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .arch-layer {
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.95rem;
+    }
+
+    .arch-layer .label {
+      font-weight: 700;
+      min-width: 140px;
+      flex-shrink: 0;
+    }
+
+    .arch-layer .desc {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .arch-layer.l-controller { background: rgba(200, 92, 59, 0.10); border: 1px solid rgba(200, 92, 59, 0.20); }
+    .arch-layer.l-dto { background: rgba(215, 162, 61, 0.10); border: 1px solid rgba(215, 162, 61, 0.20); }
+    .arch-layer.l-service { background: rgba(42, 95, 141, 0.10); border: 1px solid rgba(42, 95, 141, 0.20); }
+    .arch-layer.l-domain { background: rgba(47, 122, 93, 0.10); border: 1px solid rgba(47, 122, 93, 0.20); }
+    .arch-layer.l-repository { background: rgba(107, 76, 138, 0.10); border: 1px solid rgba(107, 76, 138, 0.20); }
+    .arch-layer.l-event { background: rgba(215, 162, 61, 0.12); border: 1px solid rgba(215, 162, 61, 0.22); }
+
+    .arch-arrow {
+      text-align: center;
+      color: var(--muted);
+      font-size: 1.2rem;
+      line-height: 1;
+    }
+
+    /* ---- Service Link Cards ---- */
+    .link-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .link-card {
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s;
+      display: block;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(23, 33, 38, 0.12);
+      border-color: var(--accent);
+    }
+
+    .link-card h3 { font-size: 0.95rem; margin-bottom: 4px; }
+
+    .link-card .link-url {
+      display: block;
+      margin-top: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(42, 95, 141, 0.08);
+      color: var(--blue);
+      font-size: 0.82rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+    }
+
+    .link-card .port {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* ---- Event Flow Table ---- */
+    .event-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.9rem;
+    }
+
+    .event-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: #f2eee6;
+      border-bottom: 2px solid var(--line);
+      font-weight: 700;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .event-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    .event-table tr:last-child td { border-bottom: none; }
+
+    .event-table code {
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: #f6f0e7;
+      font-size: 0.82rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #5a4638;
+    }
+
+    /* ---- DDD Building Blocks visual ---- */
+    .ddd-blocks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .ddd-block {
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--panel-strong);
+    }
+
+    .ddd-block h4 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+    }
+
+    .ddd-block p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    .ddd-block code {
+      font-size: 0.82rem;
+      background: #f6f0e7;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    /* ---- Responsive ---- */
+    @media (max-width: 1100px) {
+      .grid, .service-grid, .link-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .layer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100% - 20px, 1280px); padding-top: 20px; }
+      .hero, .section { padding: 22px; border-radius: 24px; }
+      .grid, .service-grid, .flow-grid, .foundation-grid, .layer-grid, .link-grid, .stats, .ddd-blocks { grid-template-columns: 1fr; }
+      h1 { max-width: none; }
+      .arch-layer { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .arch-layer .label { min-width: auto; }
+      .event-table { font-size: 0.82rem; }
+      .event-table th, .event-table td { padding: 8px 10px; }
+      .nav-bar a { padding: 8px 14px; font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+
+    <!-- Navigation -->
+    <nav class="nav-bar">
+      <a href="application-architecture.html">Platform Overview</a>
+      <a href="detailed-architecture.html" class="active">Detailed Architecture</a>
+    </nav>
+
+    <!-- ============================================================ -->
+    <!-- HERO -->
+    <!-- ============================================================ -->
+    <section class="hero">
+      <span class="eyebrow">Detailed Architecture</span>
+      <h1>Domain-Driven Design, Clean Architecture &amp; Observability</h1>
+      <p>
+        A deep dive into the architectural patterns powering this platform: DDD building blocks and bounded contexts,
+        Clean Architecture layering within each service, event-driven messaging flows, and a unified monitoring
+        and observability stack. Every service link below opens its live endpoint.
+      </p>
+      <div class="stats">
+        <div class="stat">
+          <strong>11</strong>
+          <span>Bounded contexts, each with its own aggregate root and database</span>
+        </div>
+        <div class="stat">
+          <strong>6</strong>
+          <span>Layers per service: Controller, DTO, Service, Domain, Repository, Events</span>
+        </div>
+        <div class="stat">
+          <strong>4</strong>
+          <span>Kafka event topics linking services asynchronously</span>
+        </div>
+        <div class="stat">
+          <strong>3</strong>
+          <span>Observability pillars: Metrics, Logs, Traces</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- DDD BUILDING BLOCKS -->
+    <!-- ============================================================ -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Domain-Driven Design Building Blocks</h2>
+          <p>The <code>common-domain</code> shared library provides the foundational DDD primitives that every service extends. Aggregate roots own consistency boundaries, value objects enforce immutability, and domain events propagate state changes across bounded contexts.</p>
+        </div>
+      </div>
+
+      <div class="ddd-blocks">
+        <div class="ddd-block">
+          <h4>Aggregate Root</h4>
+          <p>Extends <code>Entity&lt;ID&gt;</code>. Maintains a list of <code>DomainEvent</code>s and a <code>version</code> field for optimistic locking. State changes call <code>registerEvent()</code>, events are flushed after persistence.</p>
+        </div>
+        <div class="ddd-block">
+          <h4>Entity</h4>
+          <p>Abstract base with identity-based equality. Compares by <code>id</code> field only, not by attribute values. Every JPA entity in every service extends this class.</p>
+        </div>
+        <div class="ddd-block">
+          <h4>Value Object</h4>
+          <p>Marker interface enforcing immutability. Equality based on all attributes. Implementations: <code>Money</code>, <code>Email</code>, <code>Address</code>, <code>PhoneNumber</code>, <code>Quantity</code>.</p>
+        </div>
+        <div class="ddd-block">
+          <h4>Domain Events</h4>
+          <p><code>DomainEvent</code> interface with <code>BaseDomainEvent</code> abstract class. Each event carries <code>eventId</code>, <code>occurredOn</code>, <code>eventType</code>, <code>aggregateId</code>, and <code>aggregateType</code>.</p>
+        </div>
+        <div class="ddd-block">
+          <h4>Exception Hierarchy</h4>
+          <p><code>DomainException</code> with error codes branches into <code>BusinessRuleViolationException</code>, <code>ValidationException</code>, and <code>EntityNotFoundException</code>. Caught and translated at the controller layer.</p>
+        </div>
+        <div class="ddd-block">
+          <h4>Bounded Contexts</h4>
+          <p>Each microservice is a bounded context with its own aggregate root, persistence, and ubiquitous language. Cross-context communication is strictly via events or gateway-routed API calls.</p>
+        </div>
+      </div>
+
+      <div class="legend">
+        <strong>Key principle</strong>
+        <p>No service directly accesses another service's database. Consistency within a bounded context is strong (ACID transactions). Consistency across bounded contexts is eventual (Kafka events via the transactional outbox pattern).</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- CLEAN ARCHITECTURE / LAYERED ARCHITECTURE -->
+    <!-- ============================================================ -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Clean Architecture &mdash; Layered Service Structure</h2>
+          <p>Every business service follows the same strict layering. Dependencies point inward: controllers depend on services, services depend on domain, and the domain layer has zero outward dependencies. DTOs and mappers enforce API boundary isolation.</p>
+        </div>
+      </div>
+
+      <div class="arch-diagram">
+        <div class="arch-layer l-controller">
+          <span class="label">Controller</span>
+          <span class="desc">REST endpoints. Receives HTTP requests, validates input, delegates to service layer, returns DTOs. Annotated with <code>@RestController</code>.</span>
+        </div>
+        <div class="arch-arrow">&darr;</div>
+        <div class="arch-layer l-dto">
+          <span class="label">DTO / Mapper</span>
+          <span class="desc">Request and response objects that decouple the API contract from domain internals. MapStruct mappers handle conversion.</span>
+        </div>
+        <div class="arch-arrow">&darr;</div>
+        <div class="arch-layer l-service">
+          <span class="label">Service</span>
+          <span class="desc">Business logic and orchestration. <code>@Transactional</code> boundaries. Publishes domain events. Registers custom Micrometer metrics.</span>
+        </div>
+        <div class="arch-arrow">&darr;</div>
+        <div class="arch-layer l-domain">
+          <span class="label">Domain</span>
+          <span class="desc">JPA entities, aggregate roots, value objects, enums. Pure business rules with no framework dependencies beyond annotations.</span>
+        </div>
+        <div class="arch-arrow">&darr;</div>
+        <div class="arch-layer l-repository">
+          <span class="label">Repository</span>
+          <span class="desc">Spring Data JPA repositories. Custom query methods for filtering, pagination, and aggregate lookups. Each service owns its database.</span>
+        </div>
+        <div class="arch-arrow">&darr;</div>
+        <div class="arch-layer l-event">
+          <span class="label">Event Publisher / Listener</span>
+          <span class="desc">Publishes domain events to Kafka topics. Listens to events from other bounded contexts. Uses the transactional outbox pattern for reliability.</span>
+        </div>
+      </div>
+
+      <div style="margin-top: 22px;">
+        <h3 style="margin-bottom: 14px;">Package Layout Per Service</h3>
+        <div class="layer-grid">
+          <article class="layer-card">
+            <span class="tag accent">Inbound</span>
+            <h3>controller/</h3>
+            <p>REST API endpoints with request validation, error handling via <code>GlobalExceptionHandler</code>, and content negotiation.</p>
+            <code>@RestController @RequestMapping</code>
+          </article>
+          <article class="layer-card">
+            <span class="tag gold">Boundary</span>
+            <h3>dto/ &amp; mapper/</h3>
+            <p>Request/Response POJOs and MapStruct mappers that prevent domain model leakage through the API surface.</p>
+            <code>CreateOrderRequest, OrderResponse</code>
+          </article>
+          <article class="layer-card">
+            <span class="tag">Logic</span>
+            <h3>service/</h3>
+            <p>Core business logic. Transaction management, event publishing, metric recording, and cross-concern orchestration.</p>
+            <code>@Service @Transactional</code>
+          </article>
+          <article class="layer-card">
+            <span class="tag green">Core</span>
+            <h3>domain/</h3>
+            <p>Aggregate roots, child entities, value objects, enums, and domain event definitions. The heart of each bounded context.</p>
+            <code>Order, OrderItem, OrderStatus</code>
+          </article>
+          <article class="layer-card">
+            <span class="tag purple">Persistence</span>
+            <h3>repository/</h3>
+            <p>Spring Data JPA interfaces. Custom queries, pagination support, and status-based filtering.</p>
+            <code>JpaRepository&lt;Order, UUID&gt;</code>
+          </article>
+          <article class="layer-card">
+            <span class="tag gold">Integration</span>
+            <h3>listener/ &amp; publisher/</h3>
+            <p>Kafka event listeners consume cross-context events. Publishers emit domain events through the outbox or directly to Kafka.</p>
+            <code>@KafkaListener @ConditionalOn...</code>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- DOMAIN SERVICES (BOUNDED CONTEXTS) -->
+    <!-- ============================================================ -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Bounded Contexts &mdash; Domain Service Map</h2>
+          <p>Each service represents a bounded context with its own aggregate root, database, and API surface. Click any service card to open its health endpoint.</p>
+        </div>
+      </div>
+      <div class="service-grid">
+        <a href="http://localhost:8081/actuator/health" target="_blank" class="link-card">
+          <span class="tag green">Core Domain</span>
+          <h3>User Service</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Manages user accounts, authentication data, and profile information. Aggregate root: <code>User</code>.</p>
+          <span class="link-url">localhost:8081 /api/users</span>
+        </a>
+        <a href="http://localhost:8082/actuator/health" target="_blank" class="link-card">
+          <span class="tag green">Core Domain</span>
+          <h3>Product Service</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Product catalog with categories, SKU management, and soft-delete support. Aggregate root: <code>Product</code>. Publishes product-events.</p>
+          <span class="link-url">localhost:8082 /api/products</span>
+        </a>
+        <a href="http://localhost:8083/actuator/health" target="_blank" class="link-card">
+          <span class="tag accent">Orchestration</span>
+          <h3>Order Service</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Order creation, lifecycle management, and downstream coordination. Aggregate root: <code>Order</code>. Publishes order-events, listens to payment-events and shipping-events.</p>
+          <span class="link-url">localhost:8083 /api/orders</span>
+        </a>
+        <a href="http://localhost:8084/actuator/health" target="_blank" class="link-card">
+          <span class="tag green">Core Domain</span>
+          <h3>Cart Service</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Shopping cart state, item quantity management, and checkout initiation. Aggregate root: <code>Cart</code>.</p>
+          <span class="link-url">localhost:8084 /api/cart</span>
+        </a>
+        <a href="http://localhost:8085/actuator/health" target="_blank" class="link-card">
+          <span class="tag">Supporting</span>
+          <h3>Inventory Service</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Stock tracking and reservation. Listens to order-events to reserve and release inventory. Aggregate root: <code>Inventory</code>.</p>
+          <span class="link-url">localhost:8085 /api/inventory</span>
+        </a>
+        <a href="http://localhost:8086/actuator/health" target="_blank" class="link-card">
+          <span class="tag accent">Orchestration</span>
+          <h3>Payment Service</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Payment processing with simulated gateway. Listens to order-events, publishes payment-events. Aggregate root: <code>Payment</code>.</p>
+          <span class="link-url">localhost:8086 /api/payments</span>
+        </a>
+        <a href="http://localhost:8087/actuator/health" target="_blank" class="link-card">
+          <span class="tag">Supporting</span>
+          <h3>Shipping Service</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Shipment creation and tracking. Listens to payment-events, publishes shipping-events. Aggregate root: <code>Shipment</code>.</p>
+          <span class="link-url">localhost:8087 /api/shipping</span>
+        </a>
+        <a href="http://localhost:8088/actuator/health" target="_blank" class="link-card">
+          <span class="tag purple">Generic Subdomain</span>
+          <h3>Notification Service</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Consumes order, payment, and shipping events to send email and in-app notifications. Aggregate root: <code>Notification</code>.</p>
+          <span class="link-url">localhost:8088 /api/notifications</span>
+        </a>
+        <a href="http://localhost:8089/actuator/health" target="_blank" class="link-card">
+          <span class="tag">Supporting</span>
+          <h3>Search Service</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Maintains searchable product index. Listens to product-events for real-time re-indexing. Supports full-text and filtered search.</p>
+          <span class="link-url">localhost:8089 /api/search</span>
+        </a>
+        <a href="http://localhost:8090/actuator/health" target="_blank" class="link-card">
+          <span class="tag">Supporting</span>
+          <h3>Review Service</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Product ratings, reviews, and aggregate rating calculations. Aggregate root: <code>Review</code>.</p>
+          <span class="link-url">localhost:8090 /api/reviews</span>
+        </a>
+        <a href="http://localhost:8091/actuator/health" target="_blank" class="link-card">
+          <span class="tag purple">Generic Subdomain</span>
+          <h3>Recommendation Service</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Generates product recommendations from view and purchase behavior. Listens to product-events for catalog updates.</p>
+          <span class="link-url">localhost:8091 /api/recommendations</span>
+        </a>
+        <a href="http://localhost:8080/actuator/health" target="_blank" class="link-card">
+          <span class="tag gold">Infrastructure</span>
+          <h3>API Gateway</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Spring Cloud Gateway. Single ingress point routing <code>/api/*</code> paths to business services via Eureka service discovery.</p>
+          <span class="link-url">localhost:8080 /api/*</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- FRONTEND ARCHITECTURE -->
+    <!-- ============================================================ -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Frontend &mdash; Next.js Storefront</h2>
+          <p>The presentation layer is a Next.js 14 application using the App Router, TypeScript, Tailwind CSS, and NextAuth for authentication. Server-side API routes proxy all requests through the backend gateway.</p>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="tag accent">Pages</span>
+          <h3>App Router</h3>
+          <p class="meta">File-system routing under <code>src/app/</code></p>
+          <ul>
+            <li><strong>/</strong> &mdash; Homepage with categories, featured products, recommendations</li>
+            <li><strong>/products</strong> &mdash; Catalog with search, filters, pagination</li>
+            <li><strong>/products/[id]</strong> &mdash; Detail page with reviews</li>
+            <li><strong>/cart</strong> &mdash; Shopping cart management</li>
+            <li><strong>/checkout</strong> &mdash; Address and payment</li>
+            <li><strong>/orders</strong> &mdash; Order history and tracking</li>
+            <li><strong>/auth/*</strong> &mdash; Sign in and sign up</li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="tag green">Components</span>
+          <h3>UI Components</h3>
+          <p class="meta">Organized by domain under <code>src/components/</code></p>
+          <ul>
+            <li><strong>layout/</strong> &mdash; Header with notification bell, search bar, cart icon</li>
+            <li><strong>products/</strong> &mdash; ProductGrid, SearchBar</li>
+            <li><strong>reviews/</strong> &mdash; ReviewList, ReviewForm</li>
+            <li><strong>recommendations/</strong> &mdash; RecommendationCarousel</li>
+            <li><strong>notifications/</strong> &mdash; NotificationBell with polling</li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="tag">API Routes</span>
+          <h3>Backend Proxy Layer</h3>
+          <p class="meta">Server-side routes under <code>src/app/api/</code></p>
+          <ul>
+            <li><code>/api/products</code> &mdash; Product catalog proxy</li>
+            <li><code>/api/cart</code> &mdash; Cart operations</li>
+            <li><code>/api/orders</code> &mdash; Order management</li>
+            <li><code>/api/payments</code> &mdash; Payment processing</li>
+            <li><code>/api/reviews</code> &mdash; Review CRUD</li>
+            <li><code>/api/recommendations</code> &mdash; Personalized recs</li>
+            <li><code>/api/notifications</code> &mdash; User notifications</li>
+            <li><code>/api/inventory</code> &mdash; Stock checks</li>
+            <li><code>/api/search</code> &mdash; Product search</li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="tag purple">State &amp; Auth</span>
+          <h3>Client Infrastructure</h3>
+          <p class="meta">Context providers and auth flow</p>
+          <ul>
+            <li><strong>CartContext</strong> &mdash; React Context for cart state with add, update, remove, clear</li>
+            <li><strong>NextAuth</strong> &mdash; Credential-based authentication with session management</li>
+            <li><strong>api-client.ts</strong> &mdash; Centralized <code>backendFetch()</code> with timeout and gateway URL</li>
+            <li><strong>TypeScript types</strong> &mdash; Shared interfaces for Product, Order, Cart, Review, etc.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="legend">
+        <strong>Request path</strong>
+        <p>Browser &rarr; Next.js page (client component) &rarr; <code>/api/*</code> route handler (server-side) &rarr; <code>backendFetch()</code> to <code>http://localhost:8080</code> (gateway) &rarr; target microservice. Authentication state flows through NextAuth sessions; user IDs are extracted server-side before proxying to the backend.</p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- EVENT-DRIVEN MESSAGING -->
+    <!-- ============================================================ -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Event-Driven Messaging &mdash; Kafka Flows</h2>
+          <p>Services communicate asynchronously through Kafka topics using the transactional outbox pattern. Events are persisted in the same database transaction as the domain change, then published by a scheduled processor with retry logic.</p>
+        </div>
+      </div>
+
+      <div class="flow-grid">
+        <article class="flow-card">
+          <h3>Transactional Outbox Pattern</h3>
+          <p>Ensures reliable event delivery without dual-write problems. Events go to the <code>outbox_messages</code> table inside the same transaction as the aggregate state change.</p>
+          <div class="flow-track">
+            <span class="pill arrow">Domain Change</span>
+            <span class="pill arrow">Outbox Table (same TX)</span>
+            <span class="pill arrow">OutboxProcessor (1s poll)</span>
+            <span class="pill arrow">Kafka Topic</span>
+            <span class="pill">Consumer Service</span>
+          </div>
+        </article>
+        <article class="flow-card">
+          <h3>Outbox Lifecycle</h3>
+          <p>Messages start as PENDING, transition to PROCESSED on successful Kafka publish, or FAILED with retry count. Failed messages retry up to 5 times. Processed messages are cleaned up after 7 days.</p>
+          <div class="flow-track">
+            <span class="pill arrow">PENDING</span>
+            <span class="pill arrow">Publish to Kafka</span>
+            <span class="pill">PROCESSED / FAILED</span>
+          </div>
+        </article>
+      </div>
+
+      <h3 style="margin-top: 28px; margin-bottom: 4px;">Kafka Topics &amp; Event Flows</h3>
+      <table class="event-table">
+        <thead>
+          <tr>
+            <th>Topic</th>
+            <th>Publisher</th>
+            <th>Events</th>
+            <th>Consumers</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>order-events</code></td>
+            <td>Order Service</td>
+            <td><code>ORDER_CREATED</code>, <code>ORDER_STATUS_CHANGED</code>, <code>ORDER_CANCELLED</code></td>
+            <td>Payment, Inventory, Shipping, Notification</td>
+          </tr>
+          <tr>
+            <td><code>payment-events</code></td>
+            <td>Payment Service</td>
+            <td><code>PAYMENT_COMPLETED</code>, <code>PAYMENT_FAILED</code>, <code>PAYMENT_REFUNDED</code></td>
+            <td>Order, Shipping, Notification</td>
+          </tr>
+          <tr>
+            <td><code>shipping-events</code></td>
+            <td>Shipping Service</td>
+            <td><code>SHIPMENT_CREATED</code>, <code>SHIPMENT_DELIVERED</code></td>
+            <td>Order, Notification</td>
+          </tr>
+          <tr>
+            <td><code>product-events</code></td>
+            <td>Product Service</td>
+            <td><code>PRODUCT_CREATED</code>, <code>PRODUCT_UPDATED</code>, <code>PRODUCT_DELETED</code></td>
+            <td>Search, Recommendation</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="legend" style="margin-top: 22px;">
+        <strong>Order creation event chain</strong>
+        <p>
+          <strong>1.</strong> Customer places order &rarr; Order Service saves order, publishes <code>ORDER_CREATED</code><br>
+          <strong>2.</strong> Payment Service auto-creates payment, publishes <code>PAYMENT_COMPLETED</code><br>
+          <strong>3.</strong> Order Service updates status to PAID; Shipping Service creates shipment, publishes <code>SHIPMENT_CREATED</code><br>
+          <strong>4.</strong> Order Service updates status to SHIPPED; Notification Service sends confirmation at each step<br>
+          <strong>5.</strong> Inventory Service reserves stock in parallel with payment processing
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- MONITORING & OBSERVABILITY -->
+    <!-- ============================================================ -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Monitoring &amp; Observability</h2>
+          <p>The platform addresses all three observability pillars: metrics (Prometheus + Grafana), logs (Loki + structured logging), and traces (Correlation IDs + OpenTelemetry-ready). Click the cards below to open each tool.</p>
+        </div>
+      </div>
+
+      <div class="link-grid">
+        <a href="http://localhost:3001" target="_blank" class="link-card">
+          <span class="tag accent">Dashboards</span>
+          <h3>Grafana</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Unified dashboards for metrics, logs, and alerts. Pre-provisioned with Prometheus and Loki datasources. Login: admin / admin.</p>
+          <span class="link-url">localhost:3001</span>
+        </a>
+        <a href="http://localhost:9090" target="_blank" class="link-card">
+          <span class="tag green">Metrics</span>
+          <h3>Prometheus</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Scrapes <code>/actuator/prometheus</code> from all 11 services every 10s. Stores time-series for JVM, HTTP, business, and Kafka metrics.</p>
+          <span class="link-url">localhost:9090</span>
+        </a>
+        <a href="http://localhost:3100/ready" target="_blank" class="link-card">
+          <span class="tag">Logs</span>
+          <h3>Loki</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Log aggregation. Services push logs directly via Loki4j logback appender. Labels: <code>application</code>, <code>level</code>. Query via Grafana Explore.</p>
+          <span class="link-url">localhost:3100</span>
+        </a>
+        <a href="http://localhost:8761" target="_blank" class="link-card">
+          <span class="tag purple">Discovery</span>
+          <h3>Eureka Dashboard</h3>
+          <p style="color: var(--muted); font-size: 0.88rem; margin: 4px 0 0;">Service registry showing all registered instances, their status, and metadata. Visual health overview of the entire platform.</p>
+          <span class="link-url">localhost:8761</span>
+        </a>
+      </div>
+
+      <div style="margin-top: 24px;">
+        <h3 style="margin-bottom: 14px;">Observability Stack Deep Dive</h3>
+        <div class="flow-grid">
+          <article class="flow-card">
+            <h3>Metrics Pipeline</h3>
+            <p>Every service exposes Micrometer metrics via <code>/actuator/prometheus</code>. Custom counters and gauges track business KPIs like <code>orders_created_total</code>, <code>payments_failed_total</code>, and <code>orders_by_status</code>.</p>
+            <div class="flow-track">
+              <span class="pill arrow">Micrometer</span>
+              <span class="pill arrow">/actuator/prometheus</span>
+              <span class="pill arrow">Prometheus scrape (10s)</span>
+              <span class="pill">Grafana dashboards</span>
+            </div>
+          </article>
+          <article class="flow-card">
+            <h3>Logging Pipeline</h3>
+            <p>Structured logs are pushed directly from each service to Loki via the Loki4j logback appender. Each log entry includes <code>application</code> name, <code>level</code>, <code>correlation_id</code>, and thread context.</p>
+            <div class="flow-track">
+              <span class="pill arrow">SLF4J + Logback</span>
+              <span class="pill arrow">Loki4j Appender</span>
+              <span class="pill arrow">Loki (push model)</span>
+              <span class="pill">Grafana Logs Explorer</span>
+            </div>
+          </article>
+          <article class="flow-card">
+            <h3>Distributed Tracing</h3>
+            <p>The <code>CorrelationIdFilter</code> generates or propagates <code>X-Correlation-ID</code> headers across all HTTP requests. The ID is stored in SLF4J MDC and included in every log line for cross-service request tracing.</p>
+            <div class="flow-track">
+              <span class="pill arrow">Incoming Request</span>
+              <span class="pill arrow">X-Correlation-ID header</span>
+              <span class="pill arrow">MDC Context</span>
+              <span class="pill">All log entries tagged</span>
+            </div>
+          </article>
+          <article class="flow-card">
+            <h3>Cross-Cutting Logging Aspect</h3>
+            <p>AOP-based <code>LoggingAspect</code> intercepts all <code>@Service</code> and <code>@RestController</code> methods. Logs entry, exit, execution time, and exceptions. Automatically sanitizes sensitive params (password, token, secret).</p>
+            <div class="flow-track">
+              <span class="pill arrow">Method call</span>
+              <span class="pill arrow">AOP intercept</span>
+              <span class="pill arrow">Sanitize &amp; log</span>
+              <span class="pill">Measure duration</span>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="legend" style="margin-top: 22px;">
+        <strong>Grafana pre-provisioned dashboards</strong>
+        <p>
+          <strong>Service Overview</strong> &mdash; JVM memory, CPU, GC, HTTP request rates and latencies per service.<br>
+          <strong>Business Metrics</strong> &mdash; Orders, payments, and inventory KPIs with real-time counters.<br>
+          <strong>Logs Explorer</strong> &mdash; Multi-service log stream with level filtering, error rate panels, and correlation ID search.<br>
+          <strong>All Services Unified</strong> &mdash; Combined health, throughput, and error rates across all 11 services.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SERVICE QUICK LINKS -->
+    <!-- ============================================================ -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Quick Links &mdash; All Service Endpoints</h2>
+          <p>Direct links to health checks, H2 consoles, Swagger docs, and actuator endpoints for every running service. All links assume the default <code>docker-compose-dev.yml</code> port mapping.</p>
+        </div>
+      </div>
+      <div class="link-grid">
+        <a href="http://localhost:8080/actuator/health" target="_blank" class="link-card">
+          <h3>Gateway</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8080</span>
+        </a>
+        <a href="http://localhost:8761" target="_blank" class="link-card">
+          <h3>Discovery (Eureka)</h3>
+          <span class="link-url">Eureka Dashboard</span>
+          <span class="port">Port 8761</span>
+        </a>
+        <a href="http://localhost:8081/actuator/health" target="_blank" class="link-card">
+          <h3>User Service</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8081</span>
+        </a>
+        <a href="http://localhost:8081/h2-console" target="_blank" class="link-card">
+          <h3>User DB (H2)</h3>
+          <span class="link-url">/h2-console</span>
+          <span class="port">JDBC: jdbc:h2:mem:ecommerce_users</span>
+        </a>
+        <a href="http://localhost:8082/actuator/health" target="_blank" class="link-card">
+          <h3>Product Service</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8082</span>
+        </a>
+        <a href="http://localhost:8082/h2-console" target="_blank" class="link-card">
+          <h3>Product DB (H2)</h3>
+          <span class="link-url">/h2-console</span>
+          <span class="port">JDBC: jdbc:h2:mem:ecommerce_products</span>
+        </a>
+        <a href="http://localhost:8083/actuator/health" target="_blank" class="link-card">
+          <h3>Order Service</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8083</span>
+        </a>
+        <a href="http://localhost:8083/h2-console" target="_blank" class="link-card">
+          <h3>Order DB (H2)</h3>
+          <span class="link-url">/h2-console</span>
+          <span class="port">JDBC: jdbc:h2:mem:ecommerce_orders</span>
+        </a>
+        <a href="http://localhost:8084/actuator/health" target="_blank" class="link-card">
+          <h3>Cart Service</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8084</span>
+        </a>
+        <a href="http://localhost:8085/actuator/health" target="_blank" class="link-card">
+          <h3>Inventory Service</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8085</span>
+        </a>
+        <a href="http://localhost:8086/actuator/health" target="_blank" class="link-card">
+          <h3>Payment Service</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8086</span>
+        </a>
+        <a href="http://localhost:8087/actuator/health" target="_blank" class="link-card">
+          <h3>Shipping Service</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8087</span>
+        </a>
+        <a href="http://localhost:8088/actuator/health" target="_blank" class="link-card">
+          <h3>Notification Service</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8088</span>
+        </a>
+        <a href="http://localhost:8089/actuator/health" target="_blank" class="link-card">
+          <h3>Search Service</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8089</span>
+        </a>
+        <a href="http://localhost:8090/actuator/health" target="_blank" class="link-card">
+          <h3>Review Service</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8090</span>
+        </a>
+        <a href="http://localhost:8091/actuator/health" target="_blank" class="link-card">
+          <h3>Recommendation Service</h3>
+          <span class="link-url">/actuator/health</span>
+          <span class="port">Port 8091</span>
+        </a>
+        <a href="http://localhost:3000" target="_blank" class="link-card">
+          <h3>Frontend (Next.js)</h3>
+          <span class="link-url">ShopEase Storefront</span>
+          <span class="port">Port 3000</span>
+        </a>
+        <a href="http://localhost:3001" target="_blank" class="link-card">
+          <h3>Grafana</h3>
+          <span class="link-url">Dashboards (admin/admin)</span>
+          <span class="port">Port 3001</span>
+        </a>
+        <a href="http://localhost:9090" target="_blank" class="link-card">
+          <h3>Prometheus</h3>
+          <span class="link-url">Query &amp; Targets</span>
+          <span class="port">Port 9090</span>
+        </a>
+        <a href="http://localhost:9092" target="_blank" class="link-card">
+          <h3>Kafka Broker</h3>
+          <span class="link-url">External Listener</span>
+          <span class="port">Port 9092</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SHARED LIBRARIES -->
+    <!-- ============================================================ -->
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h2>Shared Libraries</h2>
+          <p>Four Maven modules under <code>shared/libraries/</code> provide the cross-cutting foundation. Every business service depends on these; they must be built first (the <code>-am</code> flag handles this).</p>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card">
+          <span class="tag green">DDD</span>
+          <h3>common-domain</h3>
+          <p class="meta"><code>com.ecommerce.common.domain</code></p>
+          <ul>
+            <li><code>Entity&lt;ID&gt;</code>, <code>AggregateRoot&lt;ID&gt;</code>, <code>ValueObject</code></li>
+            <li>Value objects: <code>Money</code>, <code>Email</code>, <code>Address</code>, <code>PhoneNumber</code>, <code>Quantity</code></li>
+            <li>Domain event system: <code>DomainEvent</code>, <code>BaseDomainEvent</code></li>
+            <li>Exception hierarchy: <code>DomainException</code> &rarr; <code>ValidationException</code>, <code>BusinessRuleViolationException</code>, <code>EntityNotFoundException</code></li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="tag accent">Events</span>
+          <h3>common-messaging</h3>
+          <p class="meta"><code>com.ecommerce.common.messaging</code></p>
+          <ul>
+            <li><code>EventPublisher</code> interface with <code>KafkaEventPublisher</code> and <code>OutboxPublisher</code></li>
+            <li>Transactional outbox: <code>OutboxMessage</code>, <code>OutboxRepository</code> (FOR UPDATE SKIP LOCKED), <code>OutboxProcessor</code></li>
+            <li>Kafka config: idempotent producers, manual acks, exponential backoff error handler</li>
+            <li><code>@ConditionalOnProperty(kafka.enabled)</code> gating</li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="tag purple">Security</span>
+          <h3>common-security</h3>
+          <p class="meta"><code>com.ecommerce.common.security</code></p>
+          <ul>
+            <li>OAuth2 resource server with stateless JWT</li>
+            <li><code>KeycloakRoleConverter</code> extracting realm roles</li>
+            <li>CORS configuration with credential support</li>
+            <li><code>X-Correlation-ID</code> exposed header</li>
+          </ul>
+        </article>
+        <article class="card">
+          <span class="tag">Observability</span>
+          <h3>common-logging</h3>
+          <p class="meta"><code>com.ecommerce.common.logging</code></p>
+          <ul>
+            <li><code>CorrelationIdFilter</code> for distributed tracing via HTTP headers and MDC</li>
+            <li><code>LoggingAspect</code> with AOP intercepting @Service and @RestController methods</li>
+            <li>Sensitive parameter sanitization (password, token, secret, apikey)</li>
+            <li>Logback profiles: dev/default &rarr; CONSOLE+LOKI, test &rarr; CONSOLE, prod &rarr; JSON+LOKI</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Source: repository structure, shared library source code, service implementations, docker-compose-dev.yml port mappings, Grafana provisioning, Prometheus scrape configuration, and logback-spring.xml profiles.
+    </p>
+
+  </main>
+</body>
+</html>

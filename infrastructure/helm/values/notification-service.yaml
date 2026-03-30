@@ -1,0 +1,10 @@
+image:
+  repository: ghcr.io/ecommerce/notification-service
+service:
+  port: 8088
+  targetPort: 8088
+database:
+  enabled: true
+  url: jdbc:postgresql://postgres:5432/ecommerce_notification
+env:
+  SERVER_PORT: "8088"

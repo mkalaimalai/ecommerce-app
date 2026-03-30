@@ -1,0 +1,10 @@
+image:
+  repository: ghcr.io/ecommerce/search-service
+service:
+  port: 8089
+  targetPort: 8089
+database:
+  enabled: true
+  url: jdbc:postgresql://postgres:5432/ecommerce_search
+env:
+  SERVER_PORT: "8089"

@@ -1,0 +1,18 @@
+# Build output
+**/target/**
+
+# Logs
+logs/
+*.log
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+
+frontend/ecommerce-frontend/node_modules
+frontend/ecommerce-frontend/.next
+
+

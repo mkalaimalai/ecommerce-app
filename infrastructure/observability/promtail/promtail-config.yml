@@ -1,0 +1,58 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  # Scrape Docker container logs
+  - job_name: docker
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 5s
+    relabel_configs:
+      # Keep only ecommerce containers
+      - source_labels: ['__meta_docker_container_name']
+        regex: '/(discovery-service|gateway-service|user-service|product-service|order-service|cart-service|inventory-service|payment-service|shipping-service|notification-service|search-service|review-service|recommendation-service|ecommerce-frontend)'
+        action: keep
+      # Use container name as the "service" label
+      - source_labels: ['__meta_docker_container_name']
+        regex: '/(.*)'
+        target_label: service
+      # Capture compose service label
+      - source_labels: ['__meta_docker_container_label_com_docker_compose_service']
+        target_label: compose_service
+    pipeline_stages:
+      # Try to parse JSON structured logs from Spring Boot
+      - json:
+          expressions:
+            level: level
+            logger: logger_name
+            message: message
+            thread: thread_name
+            timestamp: timestamp
+            correlation_id: correlation_id
+            trace_id: trace_id
+            span_id: span_id
+            application: application
+      - labels:
+          level:
+          logger:
+          application:
+          correlation_id:
+          trace_id:
+      # Fallback: parse standard Spring Boot log lines
+      - regex:
+          expression: '^(?P<timestamp>\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}\.\d+)\s+\[(?P<thread>[^\]]+)\]\s+\[(?P<corr_id>[^\]]*)\]\s+(?P<level>\w+)\s+(?P<logger>\S+)\s+-\s+(?P<message>.*)$'
+      - labels:
+          level:
+          logger:
+      - timestamp:
+          source: timestamp
+          format: '2006-01-02T15:04:05.000'
+          fallback_formats:
+            - '2006-01-02 15:04:05.000'

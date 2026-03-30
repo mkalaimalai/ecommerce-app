@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Commerce Platform — Architecture Overview</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #334155;
+    --border: #475569;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --green: #4ade80;
+    --yellow: #facc15;
+    --orange: #fb923c;
+    --red: #f87171;
+    --pink: #f472b6;
+    --cyan: #22d3ee;
+    --teal: #2dd4bf;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Segoe UI',system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+
+  /* ─── NAV ─── */
+  nav { position:sticky; top:0; z-index:100; background:rgba(15,23,42,.92); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+  nav .inner { max-width:1400px; margin:auto; display:flex; align-items:center; gap:1rem; padding:.75rem 2rem; flex-wrap:wrap; }
+  nav .logo { font-size:1.25rem; font-weight:700; color:var(--accent); white-space:nowrap; }
+  nav a { color:var(--text-muted); text-decoration:none; font-size:.85rem; padding:.35rem .7rem; border-radius:6px; transition:.2s; }
+  nav a:hover { color:var(--text); background:var(--surface); }
+
+  /* ─── LAYOUT ─── */
+  .container { max-width:1400px; margin:auto; padding:2rem; }
+  section { margin-bottom:3rem; }
+  h1 { font-size:2.5rem; font-weight:800; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:.25rem; }
+  .subtitle { color:var(--text-muted); font-size:1.1rem; margin-bottom:2.5rem; }
+  h2 { font-size:1.5rem; font-weight:700; margin-bottom:1.25rem; padding-bottom:.5rem; border-bottom:2px solid var(--surface2); display:flex; align-items:center; gap:.5rem; }
+  h3 { font-size:1.1rem; font-weight:600; margin-bottom:.75rem; color:var(--accent); }
+  h2 .icon { font-size:1.3rem; }
+
+  /* ─── CARDS ─── */
+  .card { background:var(--surface); border:1px solid var(--surface2); border-radius:12px; padding:1.5rem; margin-bottom:1rem; transition:.2s; }
+  .card:hover { border-color:var(--border); }
+  .grid2 { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:1rem; }
+  .grid3 { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:1rem; }
+  .grid4 { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem; }
+
+  /* ─── BADGES ─── */
+  .badge { display:inline-block; font-size:.7rem; font-weight:600; padding:.2rem .55rem; border-radius:999px; text-transform:uppercase; letter-spacing:.5px; }
+  .badge-blue { background:rgba(56,189,248,.15); color:var(--accent); }
+  .badge-green { background:rgba(74,222,128,.15); color:var(--green); }
+  .badge-yellow { background:rgba(250,204,21,.15); color:var(--yellow); }
+  .badge-orange { background:rgba(251,146,60,.15); color:var(--orange); }
+  .badge-pink { background:rgba(244,114,182,.15); color:var(--pink); }
+  .badge-red { background:rgba(248,113,113,.15); color:var(--red); }
+  .badge-cyan { background:rgba(34,211,238,.15); color:var(--cyan); }
+  .badge-purple { background:rgba(129,140,248,.15); color:var(--accent2); }
+  .badge-teal { background:rgba(45,212,191,.15); color:var(--teal); }
+
+  /* ─── TABLES ─── */
+  table { width:100%; border-collapse:collapse; font-size:.875rem; }
+  th { text-align:left; padding:.6rem .75rem; background:var(--surface2); color:var(--text-muted); font-weight:600; font-size:.75rem; text-transform:uppercase; letter-spacing:.5px; }
+  td { padding:.6rem .75rem; border-top:1px solid var(--surface2); }
+  tr:hover td { background:rgba(255,255,255,.02); }
+
+  /* ─── DIAGRAM ─── */
+  .diagram { background:var(--surface); border:1px solid var(--surface2); border-radius:12px; padding:2rem; overflow-x:auto; margin-bottom:1.5rem; }
+  .diagram svg { display:block; margin:auto; }
+
+  /* ─── FLOW ARROWS (CSS) ─── */
+  .flow { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; margin:1rem 0; }
+  .flow-box { background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:.5rem 1rem; font-size:.85rem; font-weight:500; white-space:nowrap; }
+  .flow-arrow { color:var(--accent); font-weight:700; font-size:1.1rem; }
+
+  /* ─── TOPIC LIST ─── */
+  .topic-list { list-style:none; }
+  .topic-list li { padding:.5rem 0; border-bottom:1px solid var(--surface2); display:flex; align-items:flex-start; gap:.5rem; }
+  .topic-list li:last-child { border-bottom:none; }
+  .topic-name { font-weight:600; color:var(--cyan); min-width:160px; font-size:.9rem; }
+
+  /* ─── CODE ─── */
+  code { background:var(--surface2); padding:.15rem .4rem; border-radius:4px; font-size:.8rem; font-family:'Fira Code','Consolas',monospace; }
+
+  /* ─── PATTERN CARD ─── */
+  .pattern-card { border-left:3px solid var(--accent2); }
+  .pattern-card h3 { color:var(--accent2); }
+  .pattern-card .evidence { color:var(--text-muted); font-size:.85rem; margin-top:.5rem; }
+
+  /* ─── SERVICE BOX ─── */
+  .svc-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; flex-wrap:wrap; gap:.5rem; }
+  .svc-header h3 { margin-bottom:0; }
+  .svc-port { font-family:monospace; font-size:.85rem; color:var(--yellow); }
+  .svc-db { font-size:.8rem; color:var(--teal); }
+  .svc-endpoints { margin-top:.75rem; }
+  .svc-endpoints summary { cursor:pointer; font-size:.85rem; font-weight:600; color:var(--text-muted); }
+  .svc-endpoints ul { list-style:none; margin-top:.5rem; }
+  .svc-endpoints li { font-size:.8rem; padding:.2rem 0; font-family:monospace; color:var(--text-muted); }
+  .svc-endpoints .method { font-weight:700; display:inline-block; width:52px; }
+  .method-get { color:var(--green); }
+  .method-post { color:var(--accent); }
+  .method-put { color:var(--yellow); }
+  .method-del { color:var(--red); }
+
+  /* ─── TECH STACK ─── */
+  .tech-item { text-align:center; padding:1.25rem 1rem; }
+  .tech-item .tech-name { font-weight:600; font-size:.95rem; margin-bottom:.25rem; }
+  .tech-item .tech-ver { font-size:.75rem; color:var(--text-muted); }
+
+  /* ─── LAYER DIAGRAM ─── */
+  .layer { border:1px dashed var(--border); border-radius:10px; padding:1.25rem; margin-bottom:.75rem; position:relative; }
+  .layer-label { position:absolute; top:-.65rem; left:1rem; background:var(--bg); padding:0 .5rem; font-size:.75rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:.5px; }
+
+  /* ─── RESPONSIVE ─── */
+  @media(max-width:768px) {
+    .container { padding:1rem; }
+    h1 { font-size:1.75rem; }
+    .grid2,.grid3,.grid4 { grid-template-columns:1fr; }
+    nav .inner { padding:.5rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ NAVIGATION ═══════════════════ -->
+<nav>
+  <div class="inner">
+    <span class="logo">E-Commerce Platform</span>
+    <a href="#overview">Overview</a>
+    <a href="#tech-stack">Tech Stack</a>
+    <a href="#high-level">Architecture</a>
+    <a href="#services">Services</a>
+    <a href="#patterns">Patterns</a>
+    <a href="#messaging">Messaging</a>
+    <a href="#data">Data</a>
+    <a href="#security">Security</a>
+    <a href="#observability">Observability</a>
+    <a href="#frontend">Frontend</a>
+    <a href="#testing">Testing</a>
+    <a href="#cicd">CI/CD</a>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- ═══════════════════ HEADER ═══════════════════ -->
+<section>
+  <h1>Architecture Overview</h1>
+  <p class="subtitle">Microservices monorepo &mdash; Java 21 &bull; Spring Boot 3.2 &bull; Spring Cloud 2023.0 &bull; Next.js 14 &bull; Kafka &bull; PostgreSQL</p>
+</section>
+
+<!-- ═══════════════════ TECH STACK ═══════════════════ -->
+<section id="tech-stack">
+  <h2><span class="icon">&#9881;</span> Tech Stack</h2>
+  <div class="grid4">
+    <div class="card tech-item"><div class="tech-name">Java</div><div class="tech-ver">21 (Temurin)</div></div>
+    <div class="card tech-item"><div class="tech-name">Spring Boot</div><div class="tech-ver">3.2.1</div></div>
+    <div class="card tech-item"><div class="tech-name">Spring Cloud</div><div class="tech-ver">2023.0.0</div></div>
+    <div class="card tech-item"><div class="tech-name">Next.js</div><div class="tech-ver">14.2 + React 18</div></div>
+    <div class="card tech-item"><div class="tech-name">PostgreSQL</div><div class="tech-ver">16 (Alpine)</div></div>
+    <div class="card tech-item"><div class="tech-name">Apache Kafka</div><div class="tech-ver">3.6.1 (Confluent 7.5)</div></div>
+    <div class="card tech-item"><div class="tech-name">Keycloak</div><div class="tech-ver">24.0.1 (OAuth2/OIDC)</div></div>
+    <div class="card tech-item"><div class="tech-name">Docker / K8s</div><div class="tech-ver">Jib + Kustomize</div></div>
+    <div class="card tech-item"><div class="tech-name">Prometheus</div><div class="tech-ver">2.50.0</div></div>
+    <div class="card tech-item"><div class="tech-name">Grafana</div><div class="tech-ver">10.3.1</div></div>
+    <div class="card tech-item"><div class="tech-name">Loki</div><div class="tech-ver">2.9.4</div></div>
+    <div class="card tech-item"><div class="tech-name">OpenTelemetry</div><div class="tech-ver">1.33.0 + Jaeger</div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ HIGH-LEVEL ARCHITECTURE ═══════════════════ -->
+<section id="high-level">
+  <h2><span class="icon">&#127959;</span> High-Level Architecture</h2>
+
+  <div class="diagram">
+    <svg viewBox="0 0 1100 660" width="100%" style="max-width:1100px" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,system-ui,sans-serif">
+      <defs>
+        <marker id="ah" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#38bdf8"/></marker>
+        <marker id="ah2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#818cf8"/></marker>
+        <marker id="ah3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="#22d3ee"/></marker>
+      </defs>
+
+      <!-- Client Layer -->
+      <rect x="20" y="10" width="1060" height="65" rx="10" fill="#1e293b" stroke="#475569"/>
+      <text x="40" y="28" fill="#94a3b8" font-size="11" font-weight="600">CLIENT LAYER</text>
+      <rect x="40" y="35" width="140" height="30" rx="6" fill="#334155" stroke="#38bdf8"/>
+      <text x="110" y="55" fill="#38bdf8" font-size="12" text-anchor="middle" font-weight="600">Next.js Frontend</text>
+      <rect x="200" y="35" width="120" height="30" rx="6" fill="#334155" stroke="#94a3b8"/>
+      <text x="260" y="55" fill="#e2e8f0" font-size="11" text-anchor="middle">Mobile Apps</text>
+      <rect x="340" y="35" width="120" height="30" rx="6" fill="#334155" stroke="#94a3b8"/>
+      <text x="400" y="55" fill="#e2e8f0" font-size="11" text-anchor="middle">3rd-Party APIs</text>
+
+      <!-- Arrow to gateway -->
+      <line x1="260" y1="75" x2="260" y2="105" stroke="#38bdf8" stroke-width="2" marker-end="url(#ah)"/>
+
+      <!-- Gateway Layer -->
+      <rect x="20" y="105" width="1060" height="65" rx="10" fill="#1e293b" stroke="#475569"/>
+      <text x="40" y="123" fill="#94a3b8" font-size="11" font-weight="600">API GATEWAY LAYER</text>
+      <rect x="160" y="130" width="200" height="30" rx="6" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+      <text x="260" y="150" fill="#38bdf8" font-size="13" text-anchor="middle" font-weight="700">Gateway Service :8080</text>
+
+      <rect x="400" y="130" width="160" height="30" rx="6" fill="#334155" stroke="#818cf8"/>
+      <text x="480" y="150" fill="#818cf8" font-size="11" text-anchor="middle">Resilience4j Breaker</text>
+
+      <rect x="580" y="130" width="150" height="30" rx="6" fill="#334155" stroke="#facc15"/>
+      <text x="655" y="150" fill="#facc15" font-size="11" text-anchor="middle">Keycloak JWT</text>
+
+      <rect x="750" y="130" width="170" height="30" rx="6" fill="#334155" stroke="#4ade80"/>
+      <text x="835" y="150" fill="#4ade80" font-size="11" text-anchor="middle">Eureka Discovery :8761</text>
+
+      <!-- Arrow to services -->
+      <line x1="260" y1="170" x2="260" y2="205" stroke="#38bdf8" stroke-width="2" marker-end="url(#ah)"/>
+
+      <!-- Business Services Layer -->
+      <rect x="20" y="205" width="1060" height="200" rx="10" fill="#1e293b" stroke="#475569"/>
+      <text x="40" y="223" fill="#94a3b8" font-size="11" font-weight="600">BUSINESS SERVICES LAYER</text>
+
+      <!-- Row 1 -->
+      <rect x="40"  y="235" width="130" height="48" rx="6" fill="#334155" stroke="#4ade80"/>
+      <text x="105" y="255" fill="#4ade80" font-size="11" text-anchor="middle" font-weight="600">user-service</text>
+      <text x="105" y="272" fill="#94a3b8" font-size="9" text-anchor="middle">:8081</text>
+
+      <rect x="185" y="235" width="130" height="48" rx="6" fill="#334155" stroke="#4ade80"/>
+      <text x="250" y="255" fill="#4ade80" font-size="11" text-anchor="middle" font-weight="600">product-service</text>
+      <text x="250" y="272" fill="#94a3b8" font-size="9" text-anchor="middle">:8082</text>
+
+      <rect x="330" y="235" width="130" height="48" rx="6" fill="#334155" stroke="#4ade80"/>
+      <text x="395" y="255" fill="#4ade80" font-size="11" text-anchor="middle" font-weight="600">order-service</text>
+      <text x="395" y="272" fill="#94a3b8" font-size="9" text-anchor="middle">:8083</text>
+
+      <rect x="475" y="235" width="130" height="48" rx="6" fill="#334155" stroke="#4ade80"/>
+      <text x="540" y="255" fill="#4ade80" font-size="11" text-anchor="middle" font-weight="600">cart-service</text>
+      <text x="540" y="272" fill="#94a3b8" font-size="9" text-anchor="middle">:8084</text>
+
+      <rect x="620" y="235" width="130" height="48" rx="6" fill="#334155" stroke="#4ade80"/>
+      <text x="685" y="255" fill="#4ade80" font-size="11" text-anchor="middle" font-weight="600">inventory-service</text>
+      <text x="685" y="272" fill="#94a3b8" font-size="9" text-anchor="middle">:8085</text>
+
+      <rect x="765" y="235" width="130" height="48" rx="6" fill="#334155" stroke="#4ade80"/>
+      <text x="830" y="255" fill="#4ade80" font-size="11" text-anchor="middle" font-weight="600">payment-service</text>
+      <text x="830" y="272" fill="#94a3b8" font-size="9" text-anchor="middle">:8086</text>
+
+      <!-- Row 2 -->
+      <rect x="40"  y="295" width="130" height="48" rx="6" fill="#334155" stroke="#22d3ee"/>
+      <text x="105" y="315" fill="#22d3ee" font-size="11" text-anchor="middle" font-weight="600">shipping-service</text>
+      <text x="105" y="332" fill="#94a3b8" font-size="9" text-anchor="middle">:8087</text>
+
+      <rect x="185" y="295" width="140" height="48" rx="6" fill="#334155" stroke="#22d3ee"/>
+      <text x="255" y="315" fill="#22d3ee" font-size="11" text-anchor="middle" font-weight="600">notification-service</text>
+      <text x="255" y="332" fill="#94a3b8" font-size="9" text-anchor="middle">:8088</text>
+
+      <rect x="340" y="295" width="130" height="48" rx="6" fill="#334155" stroke="#22d3ee"/>
+      <text x="405" y="315" fill="#22d3ee" font-size="11" text-anchor="middle" font-weight="600">search-service</text>
+      <text x="405" y="332" fill="#94a3b8" font-size="9" text-anchor="middle">:8089</text>
+
+      <rect x="485" y="295" width="130" height="48" rx="6" fill="#334155" stroke="#22d3ee"/>
+      <text x="550" y="315" fill="#22d3ee" font-size="11" text-anchor="middle" font-weight="600">review-service</text>
+      <text x="550" y="332" fill="#94a3b8" font-size="9" text-anchor="middle">:8090</text>
+
+      <rect x="630" y="295" width="155" height="48" rx="6" fill="#334155" stroke="#22d3ee"/>
+      <text x="707" y="315" fill="#22d3ee" font-size="11" text-anchor="middle" font-weight="600">recommendation-svc</text>
+      <text x="707" y="332" fill="#94a3b8" font-size="9" text-anchor="middle">:8091</text>
+
+      <!-- Shared Libs callout -->
+      <rect x="815" y="295" width="250" height="48" rx="6" fill="#1e1b4b" stroke="#818cf8" stroke-dasharray="5,3"/>
+      <text x="940" y="312" fill="#818cf8" font-size="10" text-anchor="middle" font-weight="600">Shared Libraries</text>
+      <text x="940" y="328" fill="#94a3b8" font-size="9" text-anchor="middle">common-domain | messaging | security | logging</text>
+
+      <!-- Row 3: Saga flow -->
+      <rect x="40" y="360" width="1030" height="32" rx="6" fill="rgba(129,140,248,.08)" stroke="#818cf8" stroke-dasharray="4,3"/>
+      <text x="550" y="381" fill="#818cf8" font-size="10" text-anchor="middle" font-weight="600">Choreography Saga: Cart checkout &#8594; Order &#8594; Payment &#8594; Inventory Reserve &#8594; Shipment &#8594; Notification</text>
+
+      <!-- Messaging Layer -->
+      <rect x="20" y="415" width="1060" height="65" rx="10" fill="#1e293b" stroke="#475569"/>
+      <text x="40" y="433" fill="#94a3b8" font-size="11" font-weight="600">MESSAGING LAYER</text>
+
+      <rect x="120" y="438" width="260" height="32" rx="6" fill="#164e63" stroke="#22d3ee" stroke-width="2"/>
+      <text x="250" y="459" fill="#22d3ee" font-size="12" text-anchor="middle" font-weight="700">Apache Kafka (Confluent 7.5)</text>
+
+      <text x="420" y="459" fill="#94a3b8" font-size="10">Topics:</text>
+      <text x="470" y="459" fill="#e2e8f0" font-size="10" font-family="monospace">order-events  payment-events  product-events  shipping-events  cart-events  inventory-events  review-events</text>
+
+      <!-- Arrows: services to Kafka -->
+      <line x1="400" y1="400" x2="400" y2="435" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ah3)" stroke-dasharray="4,2"/>
+      <line x1="550" y1="400" x2="550" y2="435" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ah3)" stroke-dasharray="4,2"/>
+
+      <!-- Data Layer -->
+      <rect x="20" y="500" width="1060" height="70" rx="10" fill="#1e293b" stroke="#475569"/>
+      <text x="40" y="518" fill="#94a3b8" font-size="11" font-weight="600">DATA LAYER (Database-per-Service)</text>
+
+      <rect x="40"  y="528" width="90" height="32" rx="5" fill="#334155" stroke="#2dd4bf"/>
+      <text x="85"  y="549" fill="#2dd4bf" font-size="9" text-anchor="middle">ecommerce_users</text>
+      <rect x="140" y="528" width="105" height="32" rx="5" fill="#334155" stroke="#2dd4bf"/>
+      <text x="192" y="549" fill="#2dd4bf" font-size="9" text-anchor="middle">ecommerce_products</text>
+      <rect x="255" y="528" width="100" height="32" rx="5" fill="#334155" stroke="#2dd4bf"/>
+      <text x="305" y="549" fill="#2dd4bf" font-size="9" text-anchor="middle">ecommerce_orders</text>
+      <rect x="365" y="528" width="100" height="32" rx="5" fill="#334155" stroke="#2dd4bf"/>
+      <text x="415" y="549" fill="#2dd4bf" font-size="9" text-anchor="middle">ecommerce_cart</text>
+      <rect x="475" y="528" width="110" height="32" rx="5" fill="#334155" stroke="#2dd4bf"/>
+      <text x="530" y="549" fill="#2dd4bf" font-size="9" text-anchor="middle">ecommerce_inventory</text>
+      <rect x="595" y="528" width="115" height="32" rx="5" fill="#334155" stroke="#2dd4bf"/>
+      <text x="652" y="549" fill="#2dd4bf" font-size="9" text-anchor="middle">ecommerce_payments</text>
+      <rect x="720" y="528" width="110" height="32" rx="5" fill="#334155" stroke="#2dd4bf"/>
+      <text x="775" y="549" fill="#2dd4bf" font-size="9" text-anchor="middle">ecommerce_shipping</text>
+      <rect x="840" y="528" width="80" height="32" rx="5" fill="#334155" stroke="#2dd4bf"/>
+      <text x="880" y="549" fill="#2dd4bf" font-size="9" text-anchor="middle">...+4 more</text>
+
+      <!-- Observability sidebar -->
+      <rect x="940" y="105" width="140" height="380" rx="10" fill="rgba(250,204,21,.05)" stroke="#facc15" stroke-dasharray="5,3"/>
+      <text x="1010" y="128" fill="#facc15" font-size="10" text-anchor="middle" font-weight="700">OBSERVABILITY</text>
+      <text x="1010" y="155" fill="#e2e8f0" font-size="10" text-anchor="middle">Prometheus</text>
+      <text x="1010" y="170" fill="#94a3b8" font-size="9" text-anchor="middle">:9090</text>
+      <text x="1010" y="200" fill="#e2e8f0" font-size="10" text-anchor="middle">Grafana</text>
+      <text x="1010" y="215" fill="#94a3b8" font-size="9" text-anchor="middle">:3001</text>
+      <text x="1010" y="245" fill="#e2e8f0" font-size="10" text-anchor="middle">Loki + Promtail</text>
+      <text x="1010" y="260" fill="#94a3b8" font-size="9" text-anchor="middle">:3100</text>
+      <text x="1010" y="290" fill="#e2e8f0" font-size="10" text-anchor="middle">Jaeger</text>
+      <text x="1010" y="305" fill="#94a3b8" font-size="9" text-anchor="middle">:16686</text>
+      <text x="1010" y="335" fill="#e2e8f0" font-size="10" text-anchor="middle">AlertManager</text>
+      <text x="1010" y="350" fill="#94a3b8" font-size="9" text-anchor="middle">:9093</text>
+      <text x="1010" y="380" fill="#e2e8f0" font-size="10" text-anchor="middle">ELK Stack</text>
+      <text x="1010" y="395" fill="#94a3b8" font-size="9" text-anchor="middle">ES + Logstash + Kibana</text>
+
+      <!-- Footer labels -->
+      <rect x="20" y="590" width="1060" height="55" rx="10" fill="#1e293b" stroke="#475569"/>
+      <text x="40" y="608" fill="#94a3b8" font-size="11" font-weight="600">DEPLOYMENT</text>
+      <text x="160" y="630" fill="#e2e8f0" font-size="11">Kubernetes (Kustomize overlays: dev / staging / prod)</text>
+      <text x="580" y="630" fill="#94a3b8" font-size="11">|</text>
+      <text x="610" y="630" fill="#e2e8f0" font-size="11">GitHub Actions CI/CD</text>
+      <text x="790" y="630" fill="#94a3b8" font-size="11">|</text>
+      <text x="820" y="630" fill="#e2e8f0" font-size="11">Jib Container Images (GHCR)</text>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══════════════════ OVERVIEW STATS ═══════════════════ -->
+<section id="overview">
+  <h2><span class="icon">&#128202;</span> Platform at a Glance</h2>
+  <div class="grid4">
+    <div class="card tech-item"><div class="tech-name" style="color:var(--green);">11</div><div class="tech-ver">Business Services</div></div>
+    <div class="card tech-item"><div class="tech-name" style="color:var(--accent);">3</div><div class="tech-ver">Infrastructure Services</div></div>
+    <div class="card tech-item"><div class="tech-name" style="color:var(--cyan);">7</div><div class="tech-ver">Kafka Topics</div></div>
+    <div class="card tech-item"><div class="tech-name" style="color:var(--teal);">11</div><div class="tech-ver">PostgreSQL Databases</div></div>
+    <div class="card tech-item"><div class="tech-name" style="color:var(--accent2);">4</div><div class="tech-ver">Shared Libraries</div></div>
+    <div class="card tech-item"><div class="tech-name" style="color:var(--pink);">4</div><div class="tech-ver">Grafana Dashboards</div></div>
+    <div class="card tech-item"><div class="tech-name" style="color:var(--yellow);">10+</div><div class="tech-ver">Alert Rules</div></div>
+    <div class="card tech-item"><div class="tech-name" style="color:var(--orange);">5</div><div class="tech-ver">Test Profiles</div></div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SERVICE INTERNAL STRUCTURE ═══════════════════ -->
+<section>
+  <h2><span class="icon">&#128230;</span> Service Internal Structure</h2>
+  <div class="card">
+    <p style="margin-bottom:1rem;color:var(--text-muted);font-size:.9rem;">Every business service follows the same layered package layout under <code>com.ecommerce.&lt;service&gt;</code>:</p>
+    <div class="grid3" style="gap:.5rem;">
+      <div class="layer">
+        <span class="layer-label">Controller</span>
+        <p style="font-size:.85rem;">REST endpoints — request/response handling, validation, HTTP status codes.</p>
+      </div>
+      <div class="layer">
+        <span class="layer-label">DTO</span>
+        <p style="font-size:.85rem;">Request/response records — decoupled from domain models. Java records.</p>
+      </div>
+      <div class="layer">
+        <span class="layer-label">Service</span>
+        <p style="font-size:.85rem;">Business logic — orchestrates domain, publishes events, transactional boundaries.</p>
+      </div>
+      <div class="layer">
+        <span class="layer-label">Domain</span>
+        <p style="font-size:.85rem;">JPA entities, enums, aggregate roots — core business rules.</p>
+      </div>
+      <div class="layer">
+        <span class="layer-label">Repository</span>
+        <p style="font-size:.85rem;">Spring Data JPA interfaces — data access abstraction.</p>
+      </div>
+      <div class="layer">
+        <span class="layer-label">Event / Exception</span>
+        <p style="font-size:.85rem;">Event publishers (Kafka), service-specific exceptions, GlobalExceptionHandler.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ ALL SERVICES ═══════════════════ -->
+<section id="services">
+  <h2><span class="icon">&#9881;</span> All Services</h2>
+
+  <!-- Infrastructure -->
+  <h3 style="color:var(--yellow);margin-top:1rem;">Infrastructure Services</h3>
+  <div class="grid3">
+    <div class="card">
+      <div class="svc-header"><h3>discovery-service</h3><span class="svc-port">:8761</span></div>
+      <span class="badge badge-yellow">Eureka Server</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Service registry for dynamic discovery. All services register on startup and resolve peers via Eureka.</p>
+    </div>
+    <div class="card">
+      <div class="svc-header"><h3>config-service</h3><span class="svc-port">:8888</span></div>
+      <span class="badge badge-yellow">Spring Cloud Config</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Centralized configuration. All business service YAML files stored in <code>configurations/</code> directory.</p>
+    </div>
+    <div class="card">
+      <div class="svc-header"><h3>gateway-service</h3><span class="svc-port">:8080</span></div>
+      <span class="badge badge-yellow">Spring Cloud Gateway</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Single entry point. Discovery-based routing, Resilience4j circuit breakers (50% threshold, 10s open), 5MB request limit, JWT validation.</p>
+    </div>
+  </div>
+
+  <!-- Business Services -->
+  <h3 style="color:var(--green);margin-top:1.5rem;">Core Business Services</h3>
+  <div class="grid2">
+    <!-- user-service -->
+    <div class="card">
+      <div class="svc-header">
+        <h3>user-service</h3>
+        <span class="svc-port">:8081</span>
+      </div>
+      <span class="badge badge-green">Core</span>
+      <span class="svc-db">&nbsp;PostgreSQL: ecommerce_users</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">User registration, profile management, address book. Entities: <code>User</code>, <code>UserAddress</code>.</p>
+      <details class="svc-endpoints"><summary>API Endpoints</summary><ul>
+        <li><span class="method method-post">POST</span> /api/users</li>
+        <li><span class="method method-get">GET</span> /api/users/{id}</li>
+        <li><span class="method method-get">GET</span> /api/users/email/{email}</li>
+        <li><span class="method method-put">PUT</span> /api/users/{id}</li>
+        <li><span class="method method-del">DEL</span> /api/users/{id}</li>
+        <li><span class="method method-post">POST</span> /api/users/{id}/addresses</li>
+        <li><span class="method method-get">GET</span> /api/users/{id}/addresses</li>
+      </ul></details>
+    </div>
+
+    <!-- product-service -->
+    <div class="card">
+      <div class="svc-header">
+        <h3>product-service</h3>
+        <span class="svc-port">:8082</span>
+      </div>
+      <span class="badge badge-green">Core</span> <span class="badge badge-cyan">Publishes</span>
+      <span class="svc-db">&nbsp;PostgreSQL: ecommerce_products</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Product catalog &amp; categories. Publishes <code>product-events</code> (CREATED, UPDATED, DELETED). Entities: <code>Product</code>, <code>Category</code>.</p>
+      <details class="svc-endpoints"><summary>API Endpoints</summary><ul>
+        <li><span class="method method-post">POST</span> /api/products</li>
+        <li><span class="method method-get">GET</span> /api/products</li>
+        <li><span class="method method-get">GET</span> /api/products/{id}</li>
+        <li><span class="method method-put">PUT</span> /api/products/{id}</li>
+        <li><span class="method method-del">DEL</span> /api/products/{id}</li>
+        <li><span class="method method-get">GET</span> /api/products/search?name=</li>
+        <li><span class="method method-get">GET</span> /api/products/category/{id}</li>
+        <li><span class="method method-post">POST</span> /api/categories</li>
+        <li><span class="method method-get">GET</span> /api/categories</li>
+      </ul></details>
+    </div>
+
+    <!-- order-service -->
+    <div class="card">
+      <div class="svc-header">
+        <h3>order-service</h3>
+        <span class="svc-port">:8083</span>
+      </div>
+      <span class="badge badge-green">Core</span> <span class="badge badge-cyan">Pub/Sub</span>
+      <span class="svc-db">&nbsp;PostgreSQL: ecommerce_orders</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Order lifecycle management. Publishes <code>order-events</code>. Consumes <code>payment-events</code>, <code>shipping-events</code>. Aggregate: <code>Order</code> &rarr; <code>OrderItem</code>.</p>
+      <details class="svc-endpoints"><summary>API Endpoints</summary><ul>
+        <li><span class="method method-post">POST</span> /api/orders</li>
+        <li><span class="method method-get">GET</span> /api/orders/{id}</li>
+        <li><span class="method method-get">GET</span> /api/orders/number/{num}</li>
+        <li><span class="method method-get">GET</span> /api/orders/user/{userId}</li>
+        <li><span class="method method-put">PUT</span> /api/orders/{id}/status</li>
+        <li><span class="method method-post">POST</span> /api/orders/{id}/cancel</li>
+      </ul></details>
+    </div>
+
+    <!-- cart-service -->
+    <div class="card">
+      <div class="svc-header">
+        <h3>cart-service</h3>
+        <span class="svc-port">:8084</span>
+      </div>
+      <span class="badge badge-green">Core</span> <span class="badge badge-cyan">Publishes</span>
+      <span class="svc-db">&nbsp;PostgreSQL: ecommerce_cart</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Shopping cart with add/update/remove/checkout. Publishes <code>cart-events</code> (CHECKED_OUT). Aggregate: <code>Cart</code> &rarr; <code>CartItem</code>.</p>
+      <details class="svc-endpoints"><summary>API Endpoints</summary><ul>
+        <li><span class="method method-get">GET</span> /api/cart/{userId}</li>
+        <li><span class="method method-post">POST</span> /api/cart/{userId}/items</li>
+        <li><span class="method method-put">PUT</span> /api/cart/{userId}/items/{itemId}</li>
+        <li><span class="method method-del">DEL</span> /api/cart/{userId}/items/{itemId}</li>
+        <li><span class="method method-del">DEL</span> /api/cart/{userId}</li>
+        <li><span class="method method-post">POST</span> /api/cart/{userId}/checkout</li>
+      </ul></details>
+    </div>
+
+    <!-- inventory-service -->
+    <div class="card">
+      <div class="svc-header">
+        <h3>inventory-service</h3>
+        <span class="svc-port">:8085</span>
+      </div>
+      <span class="badge badge-green">Core</span> <span class="badge badge-cyan">Pub/Sub</span>
+      <span class="svc-db">&nbsp;PostgreSQL: ecommerce_inventory</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Stock management with reserve/release. Consumes <code>order-events</code> (cancel &rarr; release). Publishes low-stock alerts. Entities: <code>InventoryItem</code>, <code>StockMovement</code>.</p>
+      <details class="svc-endpoints"><summary>API Endpoints</summary><ul>
+        <li><span class="method method-get">GET</span> /api/inventory/{productId}</li>
+        <li><span class="method method-get">GET</span> /api/inventory/{productId}/availability</li>
+        <li><span class="method method-post">POST</span> /api/inventory/reserve</li>
+        <li><span class="method method-post">POST</span> /api/inventory/release</li>
+        <li><span class="method method-put">PUT</span> /api/inventory/update</li>
+        <li><span class="method method-get">GET</span> /api/inventory/low-stock</li>
+      </ul></details>
+    </div>
+
+    <!-- payment-service -->
+    <div class="card">
+      <div class="svc-header">
+        <h3>payment-service</h3>
+        <span class="svc-port">:8086</span>
+      </div>
+      <span class="badge badge-green">Core</span> <span class="badge badge-cyan">Pub/Sub</span>
+      <span class="svc-db">&nbsp;PostgreSQL: ecommerce_payments</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Payment processing &amp; refunds. Consumes <code>order-events</code>. Publishes <code>payment-events</code> (COMPLETED, FAILED, REFUNDED). Entity: <code>Payment</code>.</p>
+      <details class="svc-endpoints"><summary>API Endpoints</summary><ul>
+        <li><span class="method method-post">POST</span> /api/payments/process</li>
+        <li><span class="method method-get">GET</span> /api/payments/{id}</li>
+        <li><span class="method method-get">GET</span> /api/payments/order/{orderId}</li>
+        <li><span class="method method-get">GET</span> /api/payments/user/{userId}</li>
+        <li><span class="method method-post">POST</span> /api/payments/{id}/refund</li>
+      </ul></details>
+    </div>
+
+    <!-- shipping-service -->
+    <div class="card">
+      <div class="svc-header">
+        <h3>shipping-service</h3>
+        <span class="svc-port">:8087</span>
+      </div>
+      <span class="badge badge-blue">Supporting</span> <span class="badge badge-cyan">Pub/Sub</span>
+      <span class="svc-db">&nbsp;PostgreSQL: ecommerce_shipping</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Shipment creation, tracking, delivery. Consumes <code>payment-events</code>. Publishes <code>shipping-events</code>. Methods: SAME_DAY, OVERNIGHT, EXPRESS, STANDARD.</p>
+      <details class="svc-endpoints"><summary>API Endpoints</summary><ul>
+        <li><span class="method method-post">POST</span> /api/shipping</li>
+        <li><span class="method method-get">GET</span> /api/shipping/{id}</li>
+        <li><span class="method method-get">GET</span> /api/shipping/order/{orderId}</li>
+        <li><span class="method method-get">GET</span> /api/shipping/tracking/{num}</li>
+        <li><span class="method method-put">PUT</span> /api/shipping/{id}/status</li>
+      </ul></details>
+    </div>
+
+    <!-- notification-service -->
+    <div class="card">
+      <div class="svc-header">
+        <h3>notification-service</h3>
+        <span class="svc-port">:8088</span>
+      </div>
+      <span class="badge badge-blue">Supporting</span> <span class="badge badge-orange">Consumer</span>
+      <span class="svc-db">&nbsp;PostgreSQL: ecommerce_notifications</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Listens to order, payment, shipping events and sends notifications. Gmail SMTP integration. Also receives alert webhooks from AlertManager.</p>
+    </div>
+
+    <!-- search-service -->
+    <div class="card">
+      <div class="svc-header">
+        <h3>search-service</h3>
+        <span class="svc-port">:8089</span>
+      </div>
+      <span class="badge badge-blue">Supporting</span> <span class="badge badge-orange">Consumer</span>
+      <span class="svc-db">&nbsp;PostgreSQL: ecommerce_search</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Searchable product index. Consumes <code>product-events</code> to update index. Supports query, category, price range filters.</p>
+      <details class="svc-endpoints"><summary>API Endpoints</summary><ul>
+        <li><span class="method method-get">GET</span> /api/search/products?query=&amp;category=</li>
+        <li><span class="method method-post">POST</span> /api/search/index</li>
+        <li><span class="method method-del">DEL</span> /api/search/index/{productId}</li>
+      </ul></details>
+    </div>
+
+    <!-- review-service -->
+    <div class="card">
+      <div class="svc-header">
+        <h3>review-service</h3>
+        <span class="svc-port">:8090</span>
+      </div>
+      <span class="badge badge-blue">Supporting</span> <span class="badge badge-cyan">Publishes</span>
+      <span class="svc-db">&nbsp;PostgreSQL: ecommerce_reviews</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Product reviews &amp; ratings. Aggregated rating endpoint. Helpful/unhelpful voting. Publishes <code>review-events</code>.</p>
+      <details class="svc-endpoints"><summary>API Endpoints</summary><ul>
+        <li><span class="method method-post">POST</span> /api/reviews</li>
+        <li><span class="method method-get">GET</span> /api/reviews/product/{productId}</li>
+        <li><span class="method method-get">GET</span> /api/reviews/product/{id}/rating</li>
+        <li><span class="method method-post">POST</span> /api/reviews/{id}/helpful</li>
+      </ul></details>
+    </div>
+
+    <!-- recommendation-service -->
+    <div class="card">
+      <div class="svc-header">
+        <h3>recommendation-service</h3>
+        <span class="svc-port">:8091</span>
+      </div>
+      <span class="badge badge-blue">Supporting</span> <span class="badge badge-orange">Consumer</span>
+      <span class="svc-db">&nbsp;PostgreSQL: ecommerce_recommendations</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">Personalized recommendations. Tracks product views and purchases. Consumes <code>product-events</code>. Provides popular products endpoint.</p>
+      <details class="svc-endpoints"><summary>API Endpoints</summary><ul>
+        <li><span class="method method-get">GET</span> /api/recommendations/user/{userId}</li>
+        <li><span class="method method-get">GET</span> /api/recommendations/popular</li>
+        <li><span class="method method-post">POST</span> /api/recommendations/track/view</li>
+        <li><span class="method method-post">POST</span> /api/recommendations/track/purchase</li>
+      </ul></details>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ SHARED LIBRARIES ═══════════════════ -->
+<section>
+  <h2><span class="icon">&#128218;</span> Shared Libraries</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="color:var(--accent2);">common-domain</h3>
+      <span class="badge badge-purple">DDD Primitives</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">DDD base classes: <code>ValueObject</code>, <code>Entity</code>, <code>AggregateRoot</code>. Value objects: <code>Money</code>, <code>Email</code>, <code>Address</code>, <code>PhoneNumber</code>, <code>Quantity</code>. Exception hierarchy: <code>DomainException</code> &rarr; <code>ValidationException</code>, <code>BusinessRuleViolationException</code>, <code>EntityNotFoundException</code>.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--accent2);">common-messaging</h3>
+      <span class="badge badge-purple">Kafka + Outbox</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);"><code>EventPublisher</code> interface with <code>KafkaEventPublisher</code> &amp; <code>NoOpEventPublisher</code>. <code>IntegrationEvent</code> record. Transactional outbox: <code>OutboxMessage</code> entity, <code>OutboxRepository</code> (<code>FOR UPDATE SKIP LOCKED</code>), <code>OutboxProcessor</code> with scheduled retry. JSON serialization with <code>JavaTimeModule</code>.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--accent2);">common-security</h3>
+      <span class="badge badge-purple">OAuth2 / JWT</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);">OAuth2 resource server config. <code>KeycloakRoleConverter</code> for extracting roles from JWT realm_access claims. CORS config (all origins, Authorization/Content-Type/X-Correlation-ID headers). Stateless sessions, CSRF disabled.</p>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--accent2);">common-logging</h3>
+      <span class="badge badge-purple">Observability</span>
+      <p style="font-size:.85rem;margin-top:.5rem;color:var(--text-muted);"><code>CorrelationIdFilter</code> (reads/generates <code>X-Correlation-ID</code>, stores in MDC). <code>LoggingAspect</code> (AOP for @Service &amp; @RestController methods, sanitizes sensitive params). Logback config: Console + JSON + Loki appenders. <code>micrometer-tracing-bridge-otel</code> for distributed tracing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ DESIGN PATTERNS ═══════════════════ -->
+<section id="patterns">
+  <h2><span class="icon">&#127890;</span> Design Patterns</h2>
+  <div class="grid2">
+    <div class="card pattern-card">
+      <h3>Transactional Outbox</h3>
+      <p style="font-size:.85rem;">Domain changes and events persisted in the <strong>same transaction</strong> to an <code>outbox_messages</code> table. A scheduled <code>OutboxProcessor</code> polls pending messages and publishes to Kafka with retry logic. Uses <code>SELECT ... FOR UPDATE SKIP LOCKED</code> for concurrent safety.</p>
+      <p class="evidence">Evidence: <code>common-messaging</code> &mdash; OutboxMessage, OutboxRepository, OutboxProcessor</p>
+    </div>
+    <div class="card pattern-card">
+      <h3>Choreography Saga</h3>
+      <p style="font-size:.85rem;">Order fulfillment spans multiple services via event choreography: <strong>Cart checkout &rarr; Order created &rarr; Payment processed &rarr; Inventory reserved &rarr; Shipment created &rarr; Notification sent</strong>. Compensations: order cancel triggers payment refund + inventory release.</p>
+      <p class="evidence">Evidence: Event listeners in order, payment, inventory, shipping, notification services</p>
+    </div>
+    <div class="card pattern-card">
+      <h3>Database per Service</h3>
+      <p style="font-size:.85rem;">Each microservice owns its dedicated PostgreSQL database. No shared tables, no cross-service joins. Data consistency achieved through eventual consistency via domain events over Kafka.</p>
+      <p class="evidence">Evidence: 11 separate databases (ecommerce_users, ecommerce_orders, ...)</p>
+    </div>
+    <div class="card pattern-card">
+      <h3>Domain-Driven Design</h3>
+      <p style="font-size:.85rem;">Rich value objects (<code>Money</code>, <code>Email</code>, <code>Address</code>), aggregate roots (<code>Order</code> &rarr; <code>OrderItem</code>, <code>Cart</code> &rarr; <code>CartItem</code>), domain events, ubiquitous language, bounded contexts per service.</p>
+      <p class="evidence">Evidence: <code>common-domain</code> library, aggregate patterns in order/cart services</p>
+    </div>
+    <div class="card pattern-card">
+      <h3>API Gateway</h3>
+      <p style="font-size:.85rem;">Single entry point via Spring Cloud Gateway. Discovery-based routing (Eureka), JWT validation, request size limits (5MB), centralized CORS. All external traffic funnels through <code>:8080</code>.</p>
+      <p class="evidence">Evidence: gateway-service with Spring Cloud Gateway + Eureka discovery locator</p>
+    </div>
+    <div class="card pattern-card">
+      <h3>Circuit Breaker</h3>
+      <p style="font-size:.85rem;">Resilience4j on the API gateway for all 11 business services. Sliding window of 10 requests, 50% failure threshold, 10s open-state duration, 5 half-open calls, 10s timeout.</p>
+      <p class="evidence">Evidence: gateway-service Resilience4j config with per-service circuit breaker instances</p>
+    </div>
+    <div class="card pattern-card">
+      <h3>Event-Driven Architecture</h3>
+      <p style="font-size:.85rem;">Asynchronous inter-service communication via Kafka. Standardized <code>IntegrationEvent</code> format with eventId, eventType, aggregateId, source, metadata, and payload. Consumer groups per service.</p>
+      <p class="evidence">Evidence: 7 Kafka topics, EventPublisher interface, KafkaEventPublisher impl</p>
+    </div>
+    <div class="card pattern-card">
+      <h3>Strangler Fig (CQRS-lite)</h3>
+      <p style="font-size:.85rem;">Search service maintains a <strong>read-optimized projection</strong> of product data (<code>SearchableProduct</code>), updated by consuming <code>product-events</code>. Separates write (product-service) from read (search-service) models.</p>
+      <p class="evidence">Evidence: search-service consumes product-events, maintains SearchableProduct index</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ MESSAGING ═══════════════════ -->
+<section id="messaging">
+  <h2><span class="icon">&#128233;</span> Kafka Event Flows</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Topic</th><th>Publisher</th><th>Event Types</th><th>Consumers</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>order-events</code></td>
+          <td><span class="badge badge-green">order-service</span></td>
+          <td>ORDER_CREATED, ORDER_CANCELLED, ORDER_STATUS_CHANGED</td>
+          <td>payment, inventory, notification, shipping</td>
+        </tr>
+        <tr>
+          <td><code>payment-events</code></td>
+          <td><span class="badge badge-green">payment-service</span></td>
+          <td>PAYMENT_COMPLETED, PAYMENT_FAILED, PAYMENT_REFUNDED</td>
+          <td>order, shipping, notification</td>
+        </tr>
+        <tr>
+          <td><code>product-events</code></td>
+          <td><span class="badge badge-green">product-service</span></td>
+          <td>PRODUCT_CREATED, PRODUCT_UPDATED, PRODUCT_DELETED</td>
+          <td>search, recommendation, notification</td>
+        </tr>
+        <tr>
+          <td><code>shipping-events</code></td>
+          <td><span class="badge badge-blue">shipping-service</span></td>
+          <td>SHIPMENT_CREATED, SHIPMENT_SHIPPED, SHIPMENT_DELIVERED</td>
+          <td>order, notification</td>
+        </tr>
+        <tr>
+          <td><code>cart-events</code></td>
+          <td><span class="badge badge-blue">cart-service</span></td>
+          <td>CART_CREATED, CART_ITEM_ADDED, CART_CHECKED_OUT</td>
+          <td>&mdash;</td>
+        </tr>
+        <tr>
+          <td><code>inventory-events</code></td>
+          <td><span class="badge badge-blue">inventory-service</span></td>
+          <td>STOCK_RESERVED, STOCK_RELEASED, LOW_STOCK</td>
+          <td>&mdash;</td>
+        </tr>
+        <tr>
+          <td><code>review-events</code></td>
+          <td><span class="badge badge-blue">review-service</span></td>
+          <td>REVIEW_CREATED, REVIEW_UPDATED, REVIEW_DELETED</td>
+          <td>&mdash;</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 style="margin-top:1.5rem;">Order Fulfillment Saga Flow</h3>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-box" style="border-color:var(--green);">Cart Checkout</div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--accent);">Order Created</div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--yellow);">Payment Processed</div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--orange);">Stock Reserved</div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--cyan);">Shipment Created</div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--pink);">Notification Sent</div>
+    </div>
+    <p style="font-size:.8rem;color:var(--text-muted);margin-top:.75rem;"><strong>Compensation (cancel):</strong> ORDER_CANCELLED &rarr; payment refund + inventory release + cancel notification</p>
+  </div>
+
+  <h3 style="margin-top:1.5rem;">Kafka Producer Config</h3>
+  <div class="grid3">
+    <div class="card" style="font-size:.85rem;">
+      <strong style="color:var(--accent);">Durability</strong><br>
+      <code>acks=all</code>, <code>retries=3</code>, <code>idempotence=true</code>, <code>max-in-flight=1</code>
+    </div>
+    <div class="card" style="font-size:.85rem;">
+      <strong style="color:var(--accent);">Serialization</strong><br>
+      JSON via Spring <code>JsonSerializer</code>. Custom <code>ObjectMapper</code> with <code>JavaTimeModule</code>.
+    </div>
+    <div class="card" style="font-size:.85rem;">
+      <strong style="color:var(--accent);">Consumer</strong><br>
+      Manual commit, concurrency=3, 3 retries with 1000ms fixed backoff. Group ID = service name.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ DATA LAYER ═══════════════════ -->
+<section id="data">
+  <h2><span class="icon">&#128451;</span> Data Architecture</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Service</th><th>Database</th><th>Key Entities</th><th>Special Tables</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>user-service</td><td><code>ecommerce_users</code></td><td>User, UserAddress</td><td>&mdash;</td></tr>
+        <tr><td>product-service</td><td><code>ecommerce_products</code></td><td>Product, Category</td><td>outbox_messages</td></tr>
+        <tr><td>order-service</td><td><code>ecommerce_orders</code></td><td>Order, OrderItem</td><td>outbox_messages</td></tr>
+        <tr><td>cart-service</td><td><code>ecommerce_cart</code></td><td>Cart, CartItem</td><td>outbox_messages</td></tr>
+        <tr><td>inventory-service</td><td><code>ecommerce_inventory</code></td><td>InventoryItem, StockMovement</td><td>outbox_messages</td></tr>
+        <tr><td>payment-service</td><td><code>ecommerce_payments</code></td><td>Payment</td><td>outbox_messages</td></tr>
+        <tr><td>shipping-service</td><td><code>ecommerce_shipping</code></td><td>Shipment</td><td>outbox_messages</td></tr>
+        <tr><td>notification-service</td><td><code>ecommerce_notifications</code></td><td>Notification</td><td>&mdash;</td></tr>
+        <tr><td>search-service</td><td><code>ecommerce_search</code></td><td>SearchableProduct</td><td>&mdash;</td></tr>
+        <tr><td>review-service</td><td><code>ecommerce_reviews</code></td><td>Review</td><td>outbox_messages</td></tr>
+        <tr><td>recommendation-service</td><td><code>ecommerce_recommendations</code></td><td>ProductView, Purchase</td><td>&mdash;</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card" style="margin-top:1rem;">
+    <h3>Outbox Messages Schema</h3>
+    <p style="font-size:.85rem;color:var(--text-muted);">Present in every event-publishing service. Enables reliable event delivery via the transactional outbox pattern.</p>
+    <table style="margin-top:.75rem;">
+      <thead><tr><th>Column</th><th>Type</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>UUID</td><td>Primary key</td></tr>
+        <tr><td><code>aggregate_type</code></td><td>VARCHAR</td><td>Entity type (e.g., "Order")</td></tr>
+        <tr><td><code>aggregate_id</code></td><td>VARCHAR</td><td>Entity ID</td></tr>
+        <tr><td><code>event_type</code></td><td>VARCHAR</td><td>e.g., ORDER_CREATED</td></tr>
+        <tr><td><code>topic</code></td><td>VARCHAR</td><td>Kafka topic</td></tr>
+        <tr><td><code>payload</code></td><td>TEXT (JSON)</td><td>Serialized event data</td></tr>
+        <tr><td><code>status</code></td><td>ENUM</td><td>PENDING / PROCESSED / FAILED</td></tr>
+        <tr><td><code>retry_count</code></td><td>INT</td><td>Number of publish attempts</td></tr>
+        <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>When event was created</td></tr>
+        <tr><td><code>processed_at</code></td><td>TIMESTAMP</td><td>When event was published</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════ SECURITY ═══════════════════ -->
+<section id="security">
+  <h2><span class="icon">&#128274;</span> Security Architecture</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Authentication Flow</h3>
+      <div class="flow">
+        <div class="flow-box">Client</div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-box" style="border-color:var(--yellow);">Keycloak (OAuth2/OIDC)</div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-box">JWT Token</div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-box" style="border-color:var(--accent);">Gateway validates</div>
+        <span class="flow-arrow">&rarr;</span>
+        <div class="flow-box" style="border-color:var(--green);">Service</div>
+      </div>
+      <ul style="font-size:.85rem;color:var(--text-muted);margin-top:1rem;padding-left:1.25rem;">
+        <li>Stateless JWT — no server-side sessions</li>
+        <li>CSRF disabled (API-only, token-based auth)</li>
+        <li>CORS: all origins, Authorization + Content-Type + X-Correlation-ID headers</li>
+        <li>Actuator &amp; Swagger endpoints: public (no auth)</li>
+        <li>All other endpoints: authenticated</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Role-Based Access Control</h3>
+      <p style="font-size:.85rem;color:var(--text-muted);">Keycloak issues JWTs with <code>realm_access.roles</code> claim. <code>KeycloakRoleConverter</code> extracts these into Spring Security <code>GrantedAuthority</code> objects with <code>ROLE_</code> prefix.</p>
+      <table style="margin-top:.75rem;">
+        <thead><tr><th>Role</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>CUSTOMER</code></td><td>Standard user — browse, buy, review</td></tr>
+          <tr><td><code>ADMIN</code></td><td>Full access — manage products, orders, users</td></tr>
+          <tr><td><code>MODERATOR</code></td><td>Content moderation — reviews, products</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ OBSERVABILITY ═══════════════════ -->
+<section id="observability">
+  <h2><span class="icon">&#128065;</span> Observability Stack</h2>
+  <div class="grid3">
+    <div class="card">
+      <h3 style="color:var(--yellow);">Metrics</h3>
+      <span class="badge badge-yellow">Prometheus + Micrometer</span>
+      <ul style="font-size:.85rem;color:var(--text-muted);margin-top:.75rem;padding-left:1.25rem;">
+        <li>Scrapes <code>/actuator/prometheus</code> every 10s</li>
+        <li>Eureka SD for auto-discovery</li>
+        <li>JVM, HTTP, HikariCP, GC metrics (auto)</li>
+        <li>Custom business metrics: orders, payments, inventory, carts, shipments</li>
+        <li>10+ alert rules (ServiceDown, HighErrorRate, LowInventory, etc.)</li>
+        <li>AlertManager &rarr; webhooks to notification-service</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--green);">Logging</h3>
+      <span class="badge badge-green">Loki + Logstash + ELK</span>
+      <ul style="font-size:.85rem;color:var(--text-muted);margin-top:.75rem;padding-left:1.25rem;">
+        <li>Structured JSON logging (logstash-logback-encoder)</li>
+        <li>Loki appender for direct push with app/level labels</li>
+        <li>Promtail scrapes Docker container logs</li>
+        <li>Correlation ID propagation via MDC</li>
+        <li>Logstash &rarr; Elasticsearch daily indices</li>
+        <li>Kibana for log exploration</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="color:var(--cyan);">Tracing</h3>
+      <span class="badge badge-cyan">OpenTelemetry + Jaeger</span>
+      <ul style="font-size:.85rem;color:var(--text-muted);margin-top:.75rem;padding-left:1.25rem;">
+        <li>Micrometer Tracing bridge to OTel</li>
+        <li>OTLP exporter (gRPC :4317, HTTP :4318)</li>
+        <li>Jaeger all-in-one UI on :16686</li>
+        <li>X-Correlation-ID header propagation</li>
+        <li>Trace/span IDs extracted in log pipeline</li>
+      </ul>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1rem;">
+    <h3>Grafana Dashboards</h3>
+    <table>
+      <thead><tr><th>Dashboard</th><th>UID</th><th>Contents</th></tr></thead>
+      <tbody>
+        <tr><td>Service Overview</td><td><code>ecommerce-overview</code></td><td>Health count, request rate, error rate, P95 latency, JVM heap, threads, DB pool, GC</td></tr>
+        <tr><td>Business Metrics</td><td><code>ecommerce-business</code></td><td>Orders/min, payments/min, revenue, order status, payment success/fail, cart conversion, low stock, shipping</td></tr>
+        <tr><td>Logs Explorer</td><td><code>ecommerce-logs</code></td><td>Log volume, error rate, level distribution, top error loggers, live logs, correlation ID trace</td></tr>
+        <tr><td>All Services Unified</td><td><code>ecommerce-all-services</code></td><td>Combined health table, metrics, error logs — single-pane-of-glass view</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════ FRONTEND ═══════════════════ -->
+<section id="frontend">
+  <h2><span class="icon">&#127912;</span> Frontend Architecture</h2>
+  <div class="grid2">
+    <div class="card">
+      <h3>Tech Stack</h3>
+      <p style="font-size:.85rem;color:var(--text-muted);">Next.js 14 App Router, React 18, TypeScript, Tailwind CSS 3.4, NextAuth.js 4.24. Communicates with backend via Gateway (<code>:8080</code>).</p>
+      <h3 style="margin-top:1rem;">Pages</h3>
+      <table>
+        <thead><tr><th>Route</th><th>Page</th></tr></thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>Homepage — hero, featured products</td></tr>
+          <tr><td><code>/products</code></td><td>Product listing with search</td></tr>
+          <tr><td><code>/products/[id]</code></td><td>Product detail</td></tr>
+          <tr><td><code>/cart</code></td><td>Shopping cart</td></tr>
+          <tr><td><code>/checkout</code></td><td>Order checkout</td></tr>
+          <tr><td><code>/orders</code></td><td>User's orders</td></tr>
+          <tr><td><code>/orders/[id]</code></td><td>Order detail &amp; tracking</td></tr>
+          <tr><td><code>/auth/signin</code></td><td>Login</td></tr>
+          <tr><td><code>/auth/signup</code></td><td>Registration</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Components</h3>
+      <table>
+        <thead><tr><th>Directory</th><th>Components</th></tr></thead>
+        <tbody>
+          <tr><td><code>layout/</code></td><td>Header, Footer</td></tr>
+          <tr><td><code>products/</code></td><td>ProductCard, ProductGrid, SearchBar</td></tr>
+          <tr><td><code>cart/</code></td><td>CartItem, CartSummary</td></tr>
+          <tr><td><code>checkout/</code></td><td>AddressForm, PaymentForm</td></tr>
+          <tr><td><code>orders/</code></td><td>OrderCard, OrderTracker</td></tr>
+        </tbody>
+      </table>
+      <h3 style="margin-top:1rem;">API Routes (BFF)</h3>
+      <table>
+        <thead><tr><th>Route</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>/api/auth/[...nextauth]</code></td><td>NextAuth handlers</td></tr>
+          <tr><td><code>/api/auth/signup</code></td><td>Registration proxy</td></tr>
+          <tr><td><code>/api/products</code></td><td>Product listing proxy</td></tr>
+          <tr><td><code>/api/products/[id]</code></td><td>Product detail proxy</td></tr>
+          <tr><td><code>/api/cart</code></td><td>Cart operations proxy</td></tr>
+          <tr><td><code>/api/orders</code></td><td>Order operations proxy</td></tr>
+          <tr><td><code>/api/payments</code></td><td>Payment proxy</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ TESTING ═══════════════════ -->
+<section id="testing">
+  <h2><span class="icon">&#9989;</span> Testing Strategy</h2>
+  <div class="card">
+    <table>
+      <thead>
+        <tr><th>Type</th><th>File Pattern</th><th>Command</th><th>Framework</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="badge badge-green">Unit</span></td><td><code>*Test.java</code></td><td><code>mvn test</code></td><td>JUnit 5, AssertJ</td><td>Business logic in isolation</td></tr>
+        <tr><td><span class="badge badge-blue">Integration</span></td><td><code>*IntegrationTest.java</code></td><td><code>mvn verify -Pintegration-tests</code></td><td>TestContainers, Spring Boot Test</td><td>Real DB/Kafka, full context</td></tr>
+        <tr><td><span class="badge badge-cyan">Contract</span></td><td><code>*ContractTest.java</code></td><td><code>mvn verify -Pcontract-tests</code></td><td>Pact 4.6.5</td><td>Consumer/provider API contracts</td></tr>
+        <tr><td><span class="badge badge-yellow">API</span></td><td><code>*ApiTest.java</code></td><td><code>mvn verify -Papi-tests</code></td><td>REST Assured 5.4</td><td>End-to-end REST API verification</td></tr>
+        <tr><td><span class="badge badge-purple">Architecture</span></td><td>&mdash;</td><td>(with unit tests)</td><td>ArchUnit 1.2.1</td><td>Package dependency rules</td></tr>
+        <tr><td><span class="badge badge-orange">Coverage</span></td><td>&mdash;</td><td><code>mvn verify -Pcoverage</code></td><td>JaCoCo</td><td>Line &amp; branch coverage reports</td></tr>
+        <tr><td><span class="badge badge-pink">E2E (Frontend)</span></td><td><code>*.spec.ts</code></td><td><code>npm run test:e2e</code></td><td>Playwright 1.58</td><td>Browser-based UI testing</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ═══════════════════ CI/CD ═══════════════════ -->
+<section id="cicd">
+  <h2><span class="icon">&#128640;</span> CI/CD Pipeline</h2>
+  <div class="card">
+    <h3>GitHub Actions — CI Workflow</h3>
+    <div class="flow" style="margin:1.25rem 0;">
+      <div class="flow-box" style="border-color:var(--green);">Build + Unit Tests<br><span style="font-size:.7rem;color:var(--text-muted);">mvn clean verify -Pcoverage</span></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--accent);">Integration Tests<br><span style="font-size:.7rem;color:var(--text-muted);">PostgreSQL 16 + Kafka 7.6</span></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--cyan);">Contract Tests<br><span style="font-size:.7rem;color:var(--text-muted);">Pact consumer/provider</span></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--yellow);">Build Images<br><span style="font-size:.7rem;color:var(--text-muted);">Jib &rarr; GHCR (15 services)</span></div>
+    </div>
+    <ul style="font-size:.85rem;color:var(--text-muted);padding-left:1.25rem;">
+      <li>Triggers: push to <code>main</code>/<code>develop</code>, pull requests</li>
+      <li>Image build: only on push to <code>main</code> (after all tests pass)</li>
+      <li>Tags: git SHA + <code>latest</code></li>
+      <li>Registry: <code>ghcr.io</code></li>
+      <li>Base image: <code>eclipse-temurin:21-jre-alpine</code> (JVM: -Xms256m -Xmx512m)</li>
+    </ul>
+  </div>
+  <div class="card" style="margin-top:1rem;">
+    <h3>Deploy Workflow (Manual)</h3>
+    <div class="flow" style="margin:1rem 0;">
+      <div class="flow-box">Select Environment<br><span style="font-size:.7rem;color:var(--text-muted);">dev / staging / prod</span></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box">kubectl apply -k<br><span style="font-size:.7rem;color:var(--text-muted);">Kustomize overlays</span></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box">Rollout Wait<br><span style="font-size:.7rem;color:var(--text-muted);">300s timeout per service</span></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--green);">Smoke Test<br><span style="font-size:.7rem;color:var(--text-muted);">Gateway /actuator/health</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ STARTUP ORDER ═══════════════════ -->
+<section>
+  <h2><span class="icon">&#9654;</span> Service Startup Order</h2>
+  <div class="card">
+    <div class="flow">
+      <div class="flow-box" style="border-color:var(--yellow);"><strong>1.</strong> discovery-service<br><span style="font-size:.7rem;color:var(--text-muted);">Eureka :8761</span></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--yellow);"><strong>2.</strong> config-service<br><span style="font-size:.7rem;color:var(--text-muted);">Config :8888</span></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--yellow);"><strong>3.</strong> gateway-service<br><span style="font-size:.7rem;color:var(--text-muted);">Gateway :8080</span></div>
+      <span class="flow-arrow">&rarr;</span>
+      <div class="flow-box" style="border-color:var(--green);"><strong>4.</strong> Business Services<br><span style="font-size:.7rem;color:var(--text-muted);">:8081 &ndash; :8091 (any order)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer style="text-align:center;padding:3rem 1rem 2rem;color:var(--text-muted);font-size:.8rem;border-top:1px solid var(--surface2);">
+  E-Commerce Platform Architecture &mdash; Generated 2026-03-28 &mdash; Java 21 &bull; Spring Boot 3.2.1 &bull; Spring Cloud 2023.0.0 &bull; Next.js 14
+</footer>
+
+</div><!-- /container -->
+</body>
+</html>

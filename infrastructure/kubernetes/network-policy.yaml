@@ -1,0 +1,150 @@
+# Default deny all ingress to business services
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-business-services
+  namespace: ecommerce
+  labels:
+    part-of: ecommerce-platform
+spec:
+  podSelector:
+    matchLabels:
+      part-of: ecommerce-platform
+  policyTypes:
+    - Ingress
+  ingress: []
+---
+# Allow gateway-service to reach all services in the namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-gateway-to-services
+  namespace: ecommerce
+  labels:
+    part-of: ecommerce-platform
+spec:
+  podSelector:
+    matchLabels:
+      part-of: ecommerce-platform
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: gateway-service
+      ports:
+        - protocol: TCP
+          port: 8081
+        - protocol: TCP
+          port: 8082
+        - protocol: TCP
+          port: 8083
+        - protocol: TCP
+          port: 8084
+        - protocol: TCP
+          port: 8085
+        - protocol: TCP
+          port: 8086
+        - protocol: TCP
+          port: 8087
+        - protocol: TCP
+          port: 8088
+        - protocol: TCP
+          port: 8089
+        - protocol: TCP
+          port: 8090
+        - protocol: TCP
+          port: 8091
+---
+# Allow all services to reach discovery-service
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-services-to-discovery
+  namespace: ecommerce
+  labels:
+    part-of: ecommerce-platform
+spec:
+  podSelector:
+    matchLabels:
+      app: discovery-service
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              part-of: ecommerce-platform
+      ports:
+        - protocol: TCP
+          port: 8761
+---
+# Allow all services to reach config-service
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-services-to-config
+  namespace: ecommerce
+  labels:
+    part-of: ecommerce-platform
+spec:
+  podSelector:
+    matchLabels:
+      app: config-service
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              part-of: ecommerce-platform
+      ports:
+        - protocol: TCP
+          port: 8888
+---
+# Allow ingress controller to reach gateway-service
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-gateway
+  namespace: ecommerce
+  labels:
+    part-of: ecommerce-platform
+spec:
+  podSelector:
+    matchLabels:
+      app: gateway-service
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# Allow ingress controller to reach discovery-service (for /eureka path)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-discovery
+  namespace: ecommerce
+  labels:
+    part-of: ecommerce-platform
+spec:
+  podSelector:
+    matchLabels:
+      app: discovery-service
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - protocol: TCP
+          port: 8761

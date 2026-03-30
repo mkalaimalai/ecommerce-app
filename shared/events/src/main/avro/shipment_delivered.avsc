@@ -1,0 +1,54 @@
+{
+  "type": "record",
+  "name": "ShipmentDelivered",
+  "namespace": "com.ecommerce.events",
+  "doc": "Event emitted when a shipment is successfully delivered.",
+  "fields": [
+    {
+      "name": "eventId",
+      "type": "string",
+      "doc": "Unique identifier for this event (UUID)."
+    },
+    {
+      "name": "eventType",
+      "type": "string",
+      "doc": "Type of the event.",
+      "default": "SHIPMENT_DELIVERED"
+    },
+    {
+      "name": "shipmentId",
+      "type": "string",
+      "doc": "Unique identifier of the shipment."
+    },
+    {
+      "name": "orderId",
+      "type": "string",
+      "doc": "Identifier of the associated order."
+    },
+    {
+      "name": "trackingNumber",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Tracking number assigned by the carrier."
+    },
+    {
+      "name": "carrier",
+      "type": ["null", "string"],
+      "default": null,
+      "doc": "Shipping carrier name."
+    },
+    {
+      "name": "status",
+      "type": "string",
+      "doc": "Status of the shipment (DELIVERED)."
+    },
+    {
+      "name": "occurredOn",
+      "type": {
+        "type": "long",
+        "logicalType": "timestamp-millis"
+      },
+      "doc": "Timestamp when the event occurred (epoch milliseconds)."
+    }
+  ]
+}
