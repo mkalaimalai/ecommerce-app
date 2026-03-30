@@ -73,7 +73,7 @@
         <opentelemetry.version>1.33.0</opentelemetry.version>
 
         <!-- Testing -->
-        <testcontainers.version>1.19.3</testcontainers.version>
+        <testcontainers.version>2.0.4</testcontainers.version>
         <rest-assured.version>5.4.0</rest-assured.version>
         <pact.version>4.6.5</pact.version>
         <archunit.version>1.2.1</archunit.version>
