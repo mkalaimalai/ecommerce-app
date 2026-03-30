@@ -75,7 +75,7 @@
         <!-- Testing -->
         <testcontainers.version>1.19.3</testcontainers.version>
         <rest-assured.version>5.4.0</rest-assured.version>
-        <pact.version>4.6.5</pact.version>
+        <pact.version>4.6.20</pact.version>
         <archunit.version>1.2.1</archunit.version>
         <javafaker.version>1.0.2</javafaker.version>
 
