@@ -70,7 +70,7 @@
         <micrometer.version>1.12.1</micrometer.version>
         <logstash-logback.version>7.4</logstash-logback.version>
         <loki-logback.version>1.5.1</loki-logback.version>
-        <opentelemetry.version>1.33.0</opentelemetry.version>
+        <opentelemetry.version>1.60.1</opentelemetry.version>
 
         <!-- Testing -->
         <testcontainers.version>1.19.3</testcontainers.version>
