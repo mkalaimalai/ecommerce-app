@@ -12,7 +12,8 @@ logs/
 # OS
 .DS_Store
 
-frontend/ecommerce-frontend/node_modules
-frontend/ecommerce-frontend/.next
+*/node_modules/*
+*/.next/*
 
 
+.gitnexus

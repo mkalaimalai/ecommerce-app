@@ -132,7 +132,7 @@ class RecommendationServiceTest {
         void shouldReturnPopularProducts() {
             UUID productId = UUID.randomUUID();
             Object[] row = new Object[]{productId, "Popular Widget", "Electronics", 100L};
-            when(productViewRepository.findMostViewedProducts(any(PageRequest.class))).thenReturn(List.of(row));
+            when(productViewRepository.findMostViewedProducts(any(PageRequest.class))).thenReturn(List.of(new Object[][]{row}));
 
             List<RecommendationResponse> results = recommendationService.getPopularProducts(5);
 

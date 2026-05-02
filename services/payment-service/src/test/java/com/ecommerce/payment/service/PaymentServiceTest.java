@@ -109,7 +109,7 @@ class PaymentServiceTest {
             when(paymentRepository.findById(paymentId)).thenReturn(Optional.of(samplePayment));
             when(paymentRepository.save(any(Payment.class))).thenReturn(samplePayment);
 
-            PaymentResponse response = paymentService.refundPayment(paymentId, new RefundRequest(paymentId, "Customer requested"));
+            PaymentResponse response = paymentService.refundPayment(paymentId, new RefundRequest("Customer requested"));
 
             assertThat(response.status()).isEqualTo(PaymentStatus.REFUNDED);
             verify(paymentEventPublisher).publishPaymentRefunded(any(Payment.class));
@@ -121,7 +121,7 @@ class PaymentServiceTest {
             samplePayment.setStatus(PaymentStatus.PROCESSING);
             when(paymentRepository.findById(paymentId)).thenReturn(Optional.of(samplePayment));
 
-            assertThatThrownBy(() -> paymentService.refundPayment(paymentId, new RefundRequest(paymentId, "reason")))
+            assertThatThrownBy(() -> paymentService.refundPayment(paymentId, new RefundRequest("reason")))
                     .isInstanceOf(PaymentProcessingException.class)
                     .hasMessageContaining("PROCESSING");
         }

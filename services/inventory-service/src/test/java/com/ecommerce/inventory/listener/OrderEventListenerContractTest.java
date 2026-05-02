@@ -29,12 +29,10 @@ class OrderEventListenerContractTest {
     @DisplayName("ORDER_CANCELLED event → should log stock release (stub implementation)")
     void orderCancelledShouldLogRelease() {
         UUID orderId = UUID.randomUUID();
-        IntegrationEvent event = new IntegrationEvent(
-                UUID.randomUUID().toString(),
-                "ORDER_CANCELLED",
-                Map.of("orderId", orderId.toString()),
-                Instant.now()
-        );
+        IntegrationEvent event = IntegrationEvent.builder()
+                .eventType("ORDER_CANCELLED")
+                .payload(Map.of("orderId", orderId.toString()))
+                .build();
 
         // Currently the listener only logs - no exception means contract fulfilled
         listener.handleOrderEvent(event);
@@ -43,12 +41,10 @@ class OrderEventListenerContractTest {
     @Test
     @DisplayName("Unknown event type → should be ignored")
     void unknownEventShouldBeIgnored() {
-        IntegrationEvent event = new IntegrationEvent(
-                UUID.randomUUID().toString(),
-                "UNKNOWN_EVENT",
-                Map.of("orderId", UUID.randomUUID().toString()),
-                Instant.now()
-        );
+        IntegrationEvent event = IntegrationEvent.builder()
+                .eventType("UNKNOWN_EVENT")
+                .payload(Map.of("orderId", UUID.randomUUID().toString()))
+                .build();
 
         listener.handleOrderEvent(event);
 

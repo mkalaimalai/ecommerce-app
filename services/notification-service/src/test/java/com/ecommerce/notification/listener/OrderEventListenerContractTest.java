@@ -32,12 +32,10 @@ class OrderEventListenerContractTest {
     @DisplayName("ORDER_CREATED event → notification created with ORDER_CONFIRMATION type")
     void orderCreatedShouldCreateNotification() {
         UUID userId = UUID.randomUUID();
-        IntegrationEvent event = new IntegrationEvent(
-                UUID.randomUUID().toString(),
-                "ORDER_CREATED",
-                Map.of("userId", userId.toString(), "orderNumber", "ORD-123"),
-                Instant.now()
-        );
+        IntegrationEvent event = IntegrationEvent.builder()
+                .eventType("ORDER_CREATED")
+                .payload(Map.of("userId", userId.toString(), "orderNumber", "ORD-123"))
+                .build();
         when(notificationRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         listener.handleOrderEvent(event);
@@ -57,12 +55,10 @@ class OrderEventListenerContractTest {
     @DisplayName("ORDER_CANCELLED event → cancellation notification created")
     void orderCancelledShouldCreateCancellationNotification() {
         UUID userId = UUID.randomUUID();
-        IntegrationEvent event = new IntegrationEvent(
-                UUID.randomUUID().toString(),
-                "ORDER_CANCELLED",
-                Map.of("userId", userId.toString(), "orderNumber", "ORD-456"),
-                Instant.now()
-        );
+        IntegrationEvent event = IntegrationEvent.builder()
+                .eventType("ORDER_CANCELLED")
+                .payload(Map.of("userId", userId.toString(), "orderNumber", "ORD-456"))
+                .build();
         when(notificationRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         listener.handleOrderEvent(event);
@@ -75,12 +71,10 @@ class OrderEventListenerContractTest {
     @Test
     @DisplayName("Unknown event type → ignored")
     void unknownEventShouldBeIgnored() {
-        IntegrationEvent event = new IntegrationEvent(
-                UUID.randomUUID().toString(),
-                "UNKNOWN_EVENT",
-                Map.of(),
-                Instant.now()
-        );
+        IntegrationEvent event = IntegrationEvent.builder()
+                .eventType("UNKNOWN_EVENT")
+                .payload(Map.of())
+                .build();
 
         listener.handleOrderEvent(event);
 

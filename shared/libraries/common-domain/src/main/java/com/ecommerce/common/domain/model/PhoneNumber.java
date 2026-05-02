@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 public final class PhoneNumber implements ValueObject {
 
     private static final Pattern PHONE_PATTERN = Pattern.compile(
-        "^\\+?[1-9]\\d{1,14}$"
+        "^\\+?[1-9]\\d{6,14}$"
     );
 
     private final String value;

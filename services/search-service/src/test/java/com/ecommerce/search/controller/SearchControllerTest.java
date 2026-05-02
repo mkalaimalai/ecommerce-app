@@ -10,7 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.bean.MockBean;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -38,7 +38,7 @@ class SearchControllerTest {
         var response = new SearchResponse(List.of(product), 1L, 1, 0);
         when(searchService.search(any())).thenReturn(response);
 
-        mockMvc.perform(get("/api/search")
+        mockMvc.perform(get("/api/search/products")
                         .param("query", "Widget")
                         .param("page", "0")
                         .param("size", "10"))

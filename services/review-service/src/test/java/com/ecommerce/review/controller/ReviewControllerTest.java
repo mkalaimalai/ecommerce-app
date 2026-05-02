@@ -9,12 +9,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.bean.MockBean;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -34,7 +34,7 @@ class ReviewControllerTest {
     private final UUID productId = UUID.randomUUID();
     private final ReviewResponse sampleResponse = new ReviewResponse(
             reviewId, productId, UUID.randomUUID(), 5, "Great!", "Love it",
-            true, 0, LocalDateTime.now(), LocalDateTime.now());
+            true, 0, Instant.now(), Instant.now());
 
     @Test
     @DisplayName("POST /api/reviews → 201")

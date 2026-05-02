@@ -10,7 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.bean.MockBean;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -73,7 +73,7 @@ class InventoryControllerTest {
     }
 
     @Test
-    @DisplayName("POST /api/inventory/reserve → 400 on insufficient stock")
+    @DisplayName("POST /api/inventory/reserve → 409 on insufficient stock")
     void reserveStock_returnsBadRequest() throws Exception {
         when(inventoryService.reserveStock(any())).thenThrow(new InsufficientStockException("Insufficient"));
 
@@ -82,7 +82,7 @@ class InventoryControllerTest {
         mockMvc.perform(post("/api/inventory/reserve")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isConflict());
     }
 
     @Test

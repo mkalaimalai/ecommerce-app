@@ -9,7 +9,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.bean.MockBean;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -18,7 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -40,7 +40,7 @@ class ProductControllerTest {
     private final ProductResponse sampleResponse = new ProductResponse(
             productId, "Widget", "A widget", "SKU-123", BigDecimal.TEN,
             UUID.randomUUID(), "Electronics", "/img.png", true,
-            LocalDateTime.now(), LocalDateTime.now());
+            Instant.now(), Instant.now());
 
     @Test
     @DisplayName("POST /api/products → 201")

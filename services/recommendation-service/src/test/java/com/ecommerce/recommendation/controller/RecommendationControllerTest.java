@@ -10,7 +10,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.bean.MockBean;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -39,7 +39,7 @@ class RecommendationControllerTest {
         var rec = new RecommendationResponse(UUID.randomUUID(), "Widget", "Electronics", 0.95);
         when(recommendationService.getRecommendations(eq(userId), eq(10))).thenReturn(List.of(rec));
 
-        mockMvc.perform(get("/api/recommendations/{userId}", userId)
+        mockMvc.perform(get("/api/recommendations/user/{userId}", userId)
                         .param("limit", "10"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].productName").value("Widget"));
@@ -55,7 +55,7 @@ class RecommendationControllerTest {
         mockMvc.perform(post("/api/recommendations/track/view")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
-                .andExpect(status().isOk());
+                .andExpect(status().isCreated());
     }
 
     @Test

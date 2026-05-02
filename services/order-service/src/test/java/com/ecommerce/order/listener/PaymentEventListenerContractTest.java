@@ -45,12 +45,11 @@ class PaymentEventListenerContractTest {
     @Test
     @DisplayName("PAYMENT_COMPLETED event → order status becomes PAID")
     void paymentCompletedShouldUpdateOrderToPaid() {
-        IntegrationEvent event = new IntegrationEvent(
-                UUID.randomUUID().toString(),
-                "PAYMENT_COMPLETED",
-                Map.of("orderId", orderId.toString(), "paymentId", paymentId.toString()),
-                Instant.now()
-        );
+        IntegrationEvent event = IntegrationEvent.builder()
+                .eventType("PAYMENT_COMPLETED")
+                .aggregateId(orderId.toString())
+                .payload(Map.of("orderId", orderId.toString(), "paymentId", paymentId.toString()))
+                .build();
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
         when(orderRepository.save(any(Order.class))).thenReturn(order);
 
@@ -64,12 +63,11 @@ class PaymentEventListenerContractTest {
     @Test
     @DisplayName("PAYMENT_FAILED event → order status becomes CANCELLED")
     void paymentFailedShouldCancelOrder() {
-        IntegrationEvent event = new IntegrationEvent(
-                UUID.randomUUID().toString(),
-                "PAYMENT_FAILED",
-                Map.of("orderId", orderId.toString(), "reason", "Insufficient funds"),
-                Instant.now()
-        );
+        IntegrationEvent event = IntegrationEvent.builder()
+                .eventType("PAYMENT_FAILED")
+                .aggregateId(orderId.toString())
+                .payload(Map.of("orderId", orderId.toString(), "reason", "Insufficient funds"))
+                .build();
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
         when(orderRepository.save(any(Order.class))).thenReturn(order);
 
@@ -82,12 +80,11 @@ class PaymentEventListenerContractTest {
     @Test
     @DisplayName("Unknown event type → no action taken")
     void unknownEventShouldBeIgnored() {
-        IntegrationEvent event = new IntegrationEvent(
-                UUID.randomUUID().toString(),
-                "UNKNOWN_EVENT",
-                Map.of("orderId", orderId.toString()),
-                Instant.now()
-        );
+        IntegrationEvent event = IntegrationEvent.builder()
+                .eventType("UNKNOWN_EVENT")
+                .aggregateId(orderId.toString())
+                .payload(Map.of("orderId", orderId.toString()))
+                .build();
 
         listener.handlePaymentEvent(event);
 
